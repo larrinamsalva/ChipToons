@@ -1,14 +1,18 @@
 import { useState } from "react";
 import { Modal } from "./Modal";
+import { GuidedSceneReview } from "./GuidedSceneReview";
+import type { Project } from "../model";
+import type { ReadinessIssue } from "../readiness";
 import { PRODUCTION_STEPS, nextProductionStep, parseReviewedSteps, productionGuideKey } from "../guided-production";
 import type { ProductionStepId } from "../guided-production";
 
-export function GuidedProduction({ projectId, onClose, onStep }: {
-  projectId: string;
+export function GuidedProduction({ project, onClose, onStep, onReview }: {
+  project: Project;
+  onReview: (issue: ReadinessIssue) => void;
   onClose: () => void;
   onStep: (step: ProductionStepId) => void;
 }) {
-  const key = productionGuideKey(projectId);
+  const key = productionGuideKey(project.id);
   const [initial] = useState(() => {
     try { return { reviewed: parseReviewedSteps(localStorage.getItem(key)), stored: true }; }
     catch { return { reviewed: [] as ProductionStepId[], stored: false }; }
@@ -33,6 +37,7 @@ export function GuidedProduction({ projectId, onClose, onStep }: {
       {!stored && <p role="status">Checklist storage is unavailable. Changes may be lost when this guide closes.</p>}
       <p>{next ? <>Suggested next step: <strong>{next.title}</strong></> : <strong>All eight steps marked reviewed. Check your downloaded movie before sharing.</strong>}</p>
       {next && <button className="button primary" onClick={() => onStep(next.id)}>Continue next step</button>}
+      <GuidedSceneReview project={project} onReview={onReview} />
       <ol className="guided-production-list">
         {PRODUCTION_STEPS.map(step => <li key={step.id}>
           <div>

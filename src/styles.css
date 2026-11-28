@@ -6939,3 +6939,7 @@ fieldset.interaction-fields {
 .guided-check input { flex: 0 0 auto; width: 18px; height: 18px; }
 .guided-production-list .field-hint { margin: 6px 0; }
 .guided-production-list .button { max-width: 100%; white-space: normal; }
+
+.guided-review-items { display: grid; gap: 8px; list-style: none; padding: 0; margin: 8px 0; }
+.guided-review-items li { border: 1px solid var(--muted); padding: 8px; border-radius: 8px; overflow-wrap: anywhere; }
+.guided-review-items .button { max-width: 100%; white-space: normal; }
