@@ -1,4 +1,5 @@
 import { CategoryDirections } from "./CategoryDirections";
+import { GuidedProduction } from "./GuidedProduction";
 import { STORY_CARD_STUDIO } from "../story-card-model";
 import { SOUND_DIRECTOR_TITLE } from "../sound-director";
 import { SHOT_TITLE, shotIssue } from "../camera-shots";
@@ -135,6 +136,7 @@ export function Editor({
   onAssistant: () => void;
 }) {
   const [backupReminder, setBackupReminder] = useState(true);
+  const [guidedProduction, setGuidedProduction] = useState(false);
   const [overview, setOverview] = useState(false),
     [reference, setReference] = useState(false),
     [guide, setGuide] = useState(false);
@@ -768,6 +770,7 @@ export function Editor({
           Let’s bring your story to life.
         </div>
         <div className="toolbar-actions">
+          <button className="button secondary small" onClick={() => { halt(); setGuidedProduction(true); }}>My First Cartoon</button>
           <button
             className="button secondary small"
             onClick={() => {
@@ -1905,6 +1908,21 @@ export function Editor({
           onClose={() => setReference(false)}
         />
       )}
+      {guidedProduction && <GuidedProduction projectId={project.id} onClose={() => setGuidedProduction(false)} onStep={step => {
+        setGuidedProduction(false);
+        halt();
+        if (step === "story") { setScriptStep(undefined); setScriptOpen(true); }
+        else if (step === "characters") onLibrary(index);
+        else if (step === "world") { setPanel("scene"); setWorldOpen(true); setMobilePanel("properties"); }
+        else if (step === "voice") openVoice(undefined, "narration");
+        else if (step === "music") openVoice(undefined, "music", "sound");
+        else if (step === "export") setFinish(true);
+        else {
+          if (step === "preview") { setScope("episode"); setSound(true); }
+          setMobilePanel("stage");
+          requestAnimationFrame(() => document.querySelector(step === "animation" ? ".animation-studio" : ".stage-panel")?.scrollIntoView({ block: "start" }));
+        }
+      }} />}
       {guide && (
         <CreatorGuide
           inEditor
