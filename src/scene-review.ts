@@ -5,7 +5,8 @@ function same(a: unknown, b: unknown): boolean {
 }
 
 function content(scene: Scene) {
-  const { creatorReviewed: _reviewed, ...rest } = scene;
+  const rest = { ...scene };
+  delete rest.creatorReviewed;
   return rest;
 }
 
