@@ -134,6 +134,8 @@ export interface SceneElement {
 }
 export interface SceneGroundPoint { x: number; y: number }
 export interface Scene {
+  /** Creator-marked review, not automatic quality or export certification. */
+  creatorReviewed?: boolean;
   picturePanel?: PicturePanel;
   storyCard?: StoryCard;
   script?: SceneScript;
@@ -404,6 +406,7 @@ export function validateProject(value: unknown): Project {
   for (const s of p.scenes) {
     if (
       !isRecord(s) ||
+      (s.creatorReviewed !== undefined && typeof s.creatorReviewed !== "boolean") ||
       !validString(s.title, 160) ||
       !s.title.trim() ||
       !validString(s.narration) ||
