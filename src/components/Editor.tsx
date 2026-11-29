@@ -105,6 +105,7 @@ const SceneThumbnail = memo(
 export function Editor({
   project,
   startScript = false,
+  startGuidedProduction = false,
   onChange,
   onConvert,
   onBack,
@@ -121,6 +122,7 @@ export function Editor({
 }: {
   project: Project;
   startScript?: boolean;
+  startGuidedProduction?: boolean;
   onChange: (p: Project) => void;
   onConvert: (p: Project, files: AudioFile[]) => Promise<void>;
   onBack: () => void;
@@ -136,7 +138,7 @@ export function Editor({
   onAssistant: () => void;
 }) {
   const [backupReminder, setBackupReminder] = useState(true);
-  const [guidedProduction, setGuidedProduction] = useState(false);
+  const [guidedProduction, setGuidedProduction] = useState(startGuidedProduction);
   const [overview, setOverview] = useState(false),
     [reference, setReference] = useState(false),
     [guide, setGuide] = useState(false);
