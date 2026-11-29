@@ -1,3 +1,4 @@
+import { SceneReviewProgress } from "./SceneReviewProgress";
 import { SceneFinder } from "./SceneFinder";
 import { CategoryDirections } from "./CategoryDirections";
 import { GuidedProduction } from "./GuidedProduction";
@@ -543,6 +544,7 @@ export function Editor({
     const copies = media.audioClips.slice(project.audioClips.length);
     const copy = duplicateScript(copySceneVoice(scene, animated, originals, copies), originals, copies);
     copy.title = `${copy.title.slice(0, 150)} (copy)`;
+    delete copy.creatorReviewed;
     const scenes = [...project.scenes];
     scenes.splice(index + 1, 0, copy);
     try {
@@ -912,6 +914,10 @@ export function Editor({
           </div>
           <p className="panel-hint">Little moments, one big story.</p>
       <CategoryDirections category="story" />
+          <SceneReviewProgress project={project} selected={index} onToggle={reviewed => {
+            halt();
+            onChange({ ...project, scenes: project.scenes.map((item, i) => i === index ? { ...item, creatorReviewed: reviewed } : item) });
+          }} />
           <SceneFinder project={project} selected={index} onSelect={selectScene} />
           {project.scenes.length > 12 && (
             <div className="scene-pagination">
@@ -957,6 +963,7 @@ export function Editor({
                       <small>{s.duration}s</small>
                     </span>
                     <strong>{s.title}</strong>
+                    {s.creatorReviewed && <span className="scene-reviewed-label">✓ Reviewed</span>}
                     <span className="scene-chapter-label" aria-hidden="true">
                       {
                         CHAPTERS.find(
