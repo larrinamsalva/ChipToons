@@ -1,3 +1,4 @@
+import { readProjectGuide } from "./guided-production";
 import type { TransformExample } from "./transform-model";
 import { PuppetMaker } from "./components/PuppetMaker";
 import { sunnyCartoon, updateScenePuppet } from "./puppet-project";
@@ -256,6 +257,10 @@ export default function App() {
         : { project, revision: null };
       if (!snapshot.project) throw new Error("This cartoon was removed in another tab. Restore a backup to reopen it.");
       const draft = clone(snapshot.project);
+      if (saved && !readOnly && !lost && draft.guidedReviewedSteps === undefined) {
+        const legacy = readProjectGuide(draft.id);
+        if (legacy?.length) draft.guidedReviewedSteps = legacy;
+      }
       const media = releaseMedia, edit = releaseEdit;
       active = {
         revision: snapshot.revision,

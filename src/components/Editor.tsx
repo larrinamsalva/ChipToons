@@ -1910,7 +1910,7 @@ export function Editor({
           onClose={() => setReference(false)}
         />
       )}
-      {guidedProduction && <GuidedProduction project={project} onClose={() => setGuidedProduction(false)} onReview={issue => {
+      {guidedProduction && <GuidedProduction project={project} onChange={guidedReviewedSteps => onChange({ ...project, guidedReviewedSteps })} onClose={() => setGuidedProduction(false)} onReview={issue => {
         setGuidedProduction(false);
         halt();
         if (issue.sceneIndex !== undefined) selectScene(issue.sceneIndex);
