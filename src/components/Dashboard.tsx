@@ -430,7 +430,7 @@ export function Dashboard({
                       day: "numeric",
                     })}
                   </p>
-                  <ProjectGuideProgress projectId={p.id} title={p.title} onOpen={() => onOpenGuided(p)} />
+                  <ProjectGuideProgress project={p} onOpen={() => onOpenGuided(p)} />
                   <div className="project-actions">
                     <button
                       className="button text small"

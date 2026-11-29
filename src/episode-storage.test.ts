@@ -452,3 +452,11 @@ it("rolls back binary originals if the final conversion metadata save is interru
   });
   expect(count).toBe(0);
 });
+
+it("preserves manually reviewed steps in a complete episode package with a new project id", async () => {
+  const p = await fileProject();
+  p.guidedReviewedSteps = ["story", "characters"];
+  const restored = await restoreProjectFile(file(await episodePackage(p)));
+  expect(restored.id).not.toBe(p.id);
+  expect(restored.guidedReviewedSteps).toEqual(["story", "characters"]);
+});

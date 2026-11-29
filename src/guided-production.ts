@@ -31,3 +31,15 @@ export function readProjectGuide(projectId: string): ProductionStepId[] | null {
   try { return parseReviewedSteps(localStorage.getItem(productionGuideKey(projectId))); }
   catch { return null; }
 }
+
+export function validReviewedSteps(value: unknown): value is ProductionStepId[] {
+  return Array.isArray(value) && value.length <= PRODUCTION_STEPS.length &&
+    value.every(id => PRODUCTION_STEPS.some(step => step.id === id)) &&
+    new Set(value).size === value.length;
+}
+
+// Existing browser-only checklists migrate once. An explicit empty saved
+// checklist is authoritative; stale legacy storage must not resurrect steps.
+export function reviewedForProject(project: { id: string; guidedReviewedSteps?: ProductionStepId[] }): ProductionStepId[] {
+  return project.guidedReviewedSteps ?? readProjectGuide(project.id) ?? [];
+}
