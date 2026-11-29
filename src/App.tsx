@@ -103,6 +103,7 @@ export default function App() {
   }
   useEffect(() => () => session.current?.release(), []);
   const [startScript, setStartScript] = useState(false);
+  const [startGuidedProduction, setStartGuidedProduction] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [loaded, setLoaded] = useState(false);
   const [storageError, setStorageError] = useState("");
@@ -225,7 +226,7 @@ export default function App() {
       "Draft saved on this device. Choose Continue story whenever you are ready.",
     );
   }
-  async function open(project: Project, saved = false, mode: "edit" | "read" | "takeover" = "edit", script = false) {
+  async function open(project: Project, saved = false, mode: "edit" | "read" | "takeover" = "edit", script = false, guided = false) {
     if (opening.current) return;
     opening.current = true;
     let releaseMedia: (() => void) | null = null;
@@ -269,6 +270,7 @@ export default function App() {
       session.current = active;
       if (previous) void previous.tail.then(previous.release);
       setStartScript(script);
+      setStartGuidedProduction(guided && !readOnly && !lost);
       showProject(draft);
       setDialog(null);
       setPast([]);
@@ -746,6 +748,7 @@ export default function App() {
         <Editor
           key={current.id}
           startScript={startScript}
+          startGuidedProduction={startGuidedProduction}
           project={current}
           onChange={update}
           onConvert={(next, files) => convert(current, next, files)}
@@ -799,6 +802,7 @@ export default function App() {
           onCreateSequence={createSequence}
           onDraw={() => setDialog({ type: "draw" })}
           onOpen={(p) => void open(p, true)}
+          onOpenGuided={(p) => void open(p, true, "edit", false, true)}
           onRecovery={() => setDialog({ type: "recovery" })}
           onSeries={() => setDialog({ type: "series" })}
           onDuplicate={(p) => void duplicate(p)}

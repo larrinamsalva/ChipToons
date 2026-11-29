@@ -26,3 +26,8 @@ export function nextProductionStep(reviewed: readonly ProductionStepId[]) {
 export function productionGuideKey(projectId: string) {
   return "chiptoons:guided-production:v1:" + projectId;
 }
+
+export function readProjectGuide(projectId: string): ProductionStepId[] | null {
+  try { return parseReviewedSteps(localStorage.getItem(productionGuideKey(projectId))); }
+  catch { return null; }
+}

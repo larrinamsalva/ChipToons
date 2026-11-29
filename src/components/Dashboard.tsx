@@ -1,4 +1,5 @@
 import { CategoryDirections } from "./CategoryDirections";
+import { ProjectGuideProgress } from "./ProjectGuideProgress";
 import { STORY_CARD_DEMO } from "../story-card-model";
 import { PARTICIPATION_EXAMPLES } from "../participation-model";
 import { EXAMPLE_NAMES } from "../transform-model";
@@ -43,6 +44,7 @@ export function Dashboard({
   onCreateSequence,
   onDraw,
   onOpen,
+  onOpenGuided,
   onRecovery,
   onSeries,
   onDuplicate,
@@ -83,6 +85,7 @@ export function Dashboard({
     includeDraftCaptions?: boolean, subtitleEdits?: SubtitleDraftAdjustment[]) => Promise<void>;
   onDraw: () => void;
   onOpen: (p: Project) => void;
+  onOpenGuided: (p: Project) => void;
   onRecovery: () => void;
   onSeries: () => void;
   onDuplicate: (p: Project) => void;
@@ -427,6 +430,7 @@ export function Dashboard({
                       day: "numeric",
                     })}
                   </p>
+                  <ProjectGuideProgress projectId={p.id} title={p.title} onOpen={() => onOpenGuided(p)} />
                   <div className="project-actions">
                     <button
                       className="button text small"
