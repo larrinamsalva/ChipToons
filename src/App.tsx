@@ -1,3 +1,4 @@
+import { reopenEditedSceneReviews } from "./scene-review";
 import { readProjectGuide } from "./guided-production";
 import type { TransformExample } from "./transform-model";
 import { PuppetMaker } from "./components/PuppetMaker";
@@ -300,6 +301,7 @@ export default function App() {
     const active = session.current;
     if (!active) throw new ProjectConflict();
     try {
+      next = reopenEditedSceneReviews(expected, next);
       await persistSession(active, next, files, () => currentRef.current === expected && session.current === active);
       if (currentRef.current === expected && session.current === active) update(next);
     } catch (error) {
@@ -331,7 +333,7 @@ export default function App() {
     if (!current) return;
     setPast((p) => [...p.slice(-39), current]);
     setFuture([]);
-    showProject({ ...project, updatedAt: new Date().toISOString() });
+    showProject({ ...reopenEditedSceneReviews(current, project), updatedAt: new Date().toISOString() });
     setSaveStatus(editMode === "conflict" ? "Saving paused" : "Unsaved changes");
   }
   function undo() {
