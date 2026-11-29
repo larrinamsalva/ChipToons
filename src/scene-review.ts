@@ -10,12 +10,37 @@ function content(scene: Scene) {
   return rest;
 }
 
-// Only reset previously reviewed scenes when their own authored content,
-// scene-linked clips or captions change. A review checkbox is not an edit
-// to the scene itself. Undo/redo restores the historical project snapshot.
+function changedIds<T extends { id: string }>(before: T[], after: T[]): Set<string> {
+  if (before === after) return new Set();
+  const old = new Map(before.map(item => [item.id, item]));
+  const next = new Map(after.map(item => [item.id, item]));
+  return new Set([...new Set([...old.keys(), ...next.keys()])].filter(id => !same(old.get(id), next.get(id))));
+}
+
+function usesChangedArtwork(project: Project, scene: Scene, characters: Set<string>, assets: Set<string>): boolean {
+  if (!characters.size && !assets.size) return false;
+  const changedAsset = (id?: string) => id !== undefined && assets.has(id);
+  if (scene.picturePanel && changedAsset(project.pictureSourceId)) return true;
+  if (scene.objectTracks?.some(track => track.states.some(state => state.art.kind === "image" && changedAsset(state.art.assetId)))) return true;
+  for (const element of scene.elements) {
+    if (changedAsset(element.assetId) || element.frameSequence?.assetIds.some(changedAsset)) return true;
+    if (element.kind === "prop" || element.kind === "art") continue;
+    if (characters.has(element.characterId)) return true;
+    const character = project.characters.find(item => item.id === element.characterId);
+    if (changedAsset(character?.assetId) ||
+      character?.puppet?.parts.some(part => changedAsset(part.assetId) || changedAsset(part.alternateAssetId))) return true;
+  }
+  return false;
+}
+
+// Reopen reviews for authored scene content, scene-linked audio/captions,
+// or changed shared artwork and cast used by the scene. Manual marks are
+// not content edits. Undo/redo restores historical project snapshots.
 export function reopenEditedSceneReviews(previous: Project, next: Project): Project {
   if (previous.id !== next.id || !previous.scenes.some(scene => scene.creatorReviewed)) return next;
   const oldScenes = new Map(previous.scenes.map(scene => [scene.id, scene]));
+  const changedCharacters = changedIds(previous.characters, next.characters);
+  const changedAssets = changedIds(previous.assets, next.assets);
   let changed = false;
   const scenes = next.scenes.map(scene => {
     const old = oldScenes.get(scene.id);
@@ -25,7 +50,8 @@ export function reopenEditedSceneReviews(previous: Project, next: Project): Proj
       !same(previous.audioClips.filter(clip => clip.sceneId === scene.id), next.audioClips.filter(clip => clip.sceneId === scene.id));
     const captionsChanged = previous.captions !== next.captions &&
       !same(previous.captions.filter(caption => caption.sceneId === scene.id), next.captions.filter(caption => caption.sceneId === scene.id));
-    if (!sceneChanged && !audioChanged && !captionsChanged) return scene;
+    const artworkChanged = usesChangedArtwork(next, scene, changedCharacters, changedAssets);
+    if (!sceneChanged && !audioChanged && !captionsChanged && !artworkChanged) return scene;
     changed = true;
     return { ...scene, creatorReviewed: false };
   });

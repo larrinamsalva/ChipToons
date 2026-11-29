@@ -29,3 +29,37 @@ describe("edited scene reviews", () => {
     expect(result.scenes[1].creatorReviewed).toBe(false);
   });
 });
+
+describe("shared artwork and cast review", () => {
+  it("reopens scenes using a changed character, but not other scenes", () => {
+    const p = starterProject();
+    const cast = p.characters[0];
+    p.scenes[0].elements = p.scenes[0].elements.filter(e => e.characterId === cast.id);
+    p.scenes[1].elements = p.scenes[1].elements.filter(e => e.characterId !== cast.id);
+    p.scenes[0].creatorReviewed = true;
+    p.scenes[1].creatorReviewed = true;
+    const next = { ...p, characters: p.characters.map(c => c.id === cast.id ? { ...c, shirt: "#123456" } : c) };
+    const result = reopenEditedSceneReviews(p, next);
+    expect(result.scenes[0].creatorReviewed).toBe(false);
+    expect(result.scenes[1].creatorReviewed).toBe(true);
+  });
+  it("reopens only scenes referencing edited image sources, including frame sequences", () => {
+    const p = starterProject();
+    p.scenes[0].creatorReviewed = true;
+    p.scenes[1].creatorReviewed = true;
+    p.assets = [{ id: "test-image", name: "Image", type: "image", mime: "image/png", dataUrl: "old" }];
+    p.scenes[0].elements[0].frameSequence = { fps: 2, assetIds: ["test-image", "another"] };
+    const next = { ...p, assets: p.assets.map(asset => ({ ...asset, dataUrl: "new" })) };
+    const result = reopenEditedSceneReviews(p, next);
+    expect(result.scenes[0].creatorReviewed).toBe(false);
+    expect(result.scenes[1].creatorReviewed).toBe(true);
+    const unused = { ...p, assets: [...p.assets, { ...p.assets[0], id: "unused" }] };
+    expect(reopenEditedSceneReviews(p, unused)).toBe(unused);
+  });
+  it("does not reopen reviews for equivalent cloned artwork or character data", () => {
+    const p = starterProject();
+    p.scenes[0].creatorReviewed = true;
+    const next = { ...p, characters: structuredClone(p.characters), assets: structuredClone(p.assets) };
+    expect(reopenEditedSceneReviews(p, next)).toBe(next);
+  });
+});
