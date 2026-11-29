@@ -1061,10 +1061,13 @@ test("painted foot review matches moving artwork in a decoded WebM", async ({ pa
     expect(Math.hypot(center.x - expected.x, center.y - expected.y)).toBeLessThan(25);
     return center;
   };
-  // The WebM recorder includes a fixed 0.15s lead. Decoding these frames
-  // samples the same Stage motion as the 24-fps inspector at ≈0.3s and 1.5s.
-  const start = shoe(rawFrame(path, 0.15), review.points[7]);
-  const moved = shoe(rawFrame(path, 1.35), review.points[36]);
+  // rawFrame already adds the recording lead. Sample scene-local times
+  // after the intentional 0.4s opening fade has finished, and while the
+  // shoe is still moving (its linear animation ends at 3s). The inspector
+  // samples at 24 fps, so compare the exact corresponding review points.
+  const first = review.points[18], later = review.points[54];
+  const start = shoe(rawFrame(path, first.seconds), first);
+  const moved = shoe(rawFrame(path, later.seconds), later);
   expect(moved.x - start.x).toBeGreaterThan(50);
   expect(Math.abs(moved.y - start.y)).toBeLessThan(5);
 });
