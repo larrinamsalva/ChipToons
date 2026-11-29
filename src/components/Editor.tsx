@@ -1,3 +1,4 @@
+import { SceneFinder } from "./SceneFinder";
 import { CategoryDirections } from "./CategoryDirections";
 import { GuidedProduction } from "./GuidedProduction";
 import { STORY_CARD_STUDIO } from "../story-card-model";
@@ -911,6 +912,7 @@ export function Editor({
           </div>
           <p className="panel-hint">Little moments, one big story.</p>
       <CategoryDirections category="story" />
+          <SceneFinder project={project} selected={index} onSelect={selectScene} />
           {project.scenes.length > 12 && (
             <div className="scene-pagination">
               <button
