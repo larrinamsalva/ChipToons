@@ -1,3 +1,5 @@
+import { newAudioClip } from "./production";
+import { builtInSound } from "./sounds";
 import { describe, expect, it } from "vitest";
 import { starterProject } from "./planner";
 import { reopenEditedSceneReviews } from "./scene-review";
@@ -61,5 +63,55 @@ describe("shared artwork and cast review", () => {
     p.scenes[0].creatorReviewed = true;
     const next = { ...p, characters: structuredClone(p.characters), assets: structuredClone(p.assets) };
     expect(reopenEditedSceneReviews(p, next)).toBe(next);
+  });
+});
+
+describe("episode-wide audio review", () => {
+  function reviewedAudioProject() {
+    const p = starterProject();
+    p.scenes[0].creatorReviewed = true;
+    p.scenes[1].creatorReviewed = true;
+    const source = builtInSound("notice");
+    p.audioAssets = [source];
+    const clip = newAudioClip(p, source, "music", 0);
+    p.audioClips = [clip];
+    return p;
+  }
+  it("reopens only scenes overlapping a changed global clip", () => {
+    const p = reviewedAudioProject();
+    const next = { ...p, audioClips: p.audioClips.map(c => ({ ...c, volume: 0.2 })) };
+    const result = reopenEditedSceneReviews(p, next);
+    expect(result.scenes[0].creatorReviewed).toBe(false);
+    expect(result.scenes[1].creatorReviewed).toBe(true);
+  });
+  it("reopens both old and new overlapping scenes when episode music is moved", () => {
+    const p = reviewedAudioProject();
+    const next = { ...p, audioClips: p.audioClips.map(c => ({ ...c, start: p.scenes[0].duration })) };
+    const result = reopenEditedSceneReviews(p, next);
+    expect(result.scenes[0].creatorReviewed).toBe(false);
+    expect(result.scenes[1].creatorReviewed).toBe(false);
+  });
+  it("reopens scenes referencing a changed shared audio source", () => {
+    const p = reviewedAudioProject();
+    const next = { ...p, audioAssets: p.audioAssets.map(a => ({ ...a, name: "Revised recording" })) };
+    const result = reopenEditedSceneReviews(p, next);
+    expect(result.scenes[0].creatorReviewed).toBe(false);
+    expect(result.scenes[1].creatorReviewed).toBe(true);
+  });
+  it("reopens all reviewed scenes after mixer edits, preserving equivalent clones", () => {
+    const p = reviewedAudioProject();
+    const equal = { ...p, mixer: { ...p.mixer }, audioClips: structuredClone(p.audioClips) };
+    expect(reopenEditedSceneReviews(p, equal)).toBe(equal);
+    const next = { ...p, mixer: { ...p.mixer, master: 0.3 } };
+    const result = reopenEditedSceneReviews(p, next);
+    expect(result.scenes[0].creatorReviewed).toBe(false);
+    expect(result.scenes[1].creatorReviewed).toBe(false);
+  });
+  it("reopens reviews when scene order changes the music heard", () => {
+    const p = reviewedAudioProject();
+    const next = { ...p, scenes: [p.scenes[1], p.scenes[0], ...p.scenes.slice(2)] };
+    const result = reopenEditedSceneReviews(p, next);
+    expect(result.scenes[0].creatorReviewed).toBe(false);
+    expect(result.scenes[1].creatorReviewed).toBe(false);
   });
 });
