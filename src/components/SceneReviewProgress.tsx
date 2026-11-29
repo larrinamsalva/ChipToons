@@ -13,6 +13,6 @@ export function SceneReviewProgress({ project, selected, onToggle }: {
     <label><input type="checkbox" checked={current.creatorReviewed === true} onChange={event => onToggle(event.target.checked)} />
       Mark scene {selected + 1} reviewed
     </label>
-    <p className="field-hint">Your personal review marks are saved with the project. Changing a reviewed scene, its linked audio clips or its captions returns it to Not reviewed. Recheck after watching it again. Shared artwork, character designs and episode-wide sound changes still need your manual review. This does not certify movie quality.</p>
+    <p className="field-hint">Your personal review marks are saved with the project. Changing a reviewed scene, its linked audio or captions, or shared character designs and artwork used in it returns it to Not reviewed. Recheck after watching it again. Episode-wide sound, timing and other global changes still need your manual review. This does not certify movie quality.</p>
   </section>;
 }
