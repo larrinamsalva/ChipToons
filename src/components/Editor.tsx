@@ -1908,7 +1908,14 @@ export function Editor({
           onClose={() => setReference(false)}
         />
       )}
-      {guidedProduction && <GuidedProduction projectId={project.id} onClose={() => setGuidedProduction(false)} onStep={step => {
+      {guidedProduction && <GuidedProduction project={project} onClose={() => setGuidedProduction(false)} onReview={issue => {
+        setGuidedProduction(false);
+        halt();
+        if (issue.sceneIndex !== undefined) selectScene(issue.sceneIndex);
+        if (issue.action === "voices") openVoice(issue.sceneIndex === undefined ? undefined : "", undefined, "sound");
+        else if (issue.action === "captions") openVoice("", undefined, "captions");
+        else { setPanel("scene"); setMobilePanel("properties"); }
+      }} onStep={step => {
         setGuidedProduction(false);
         halt();
         if (step === "story") { setScriptStep(undefined); setScriptOpen(true); }
