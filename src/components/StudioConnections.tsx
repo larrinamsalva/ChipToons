@@ -21,19 +21,22 @@ export function StudioConnections({
     <details className="transform-examples">
       <summary>More ways to create · 3D, art, film &amp; XR studio connections</summary>
       <p className="field-hint">
-        Advanced creator tools from MichaelWave369. Your projects remain local.
-        Connections below are manual unless explicitly labeled otherwise.
+        Creator tools by MichaelWave369. Open a studio in a new tab.
       </p>
       <div className="studio-connections-list">
         {CREATIVE_STUDIOS.map((studio) => (
           <section className="studio-connection" aria-label={studio.name} key={studio.id}>
             <h3>{studio.name}</h3>
             <p>{studio.description}</p>
-            <p className="field-hint"><strong>{connectionLabel(studio.state)}</strong> · {studio.instructions}</p>
+            <p className="field-hint">
+              <strong>{studio.launchUrl ? connectionLabel(studio.state) : "Local setup required"}</strong> · {studio.instructions}
+            </p>
             <div className="series-actions">
-              <a className="button secondary small" href={studio.url} target="_blank" rel="noopener noreferrer">
-                Open {studio.name.split(" · ")[0]} (new tab)
-              </a>
+              {studio.launchUrl && (
+                <a className="button secondary small" href={studio.launchUrl} target="_blank" rel="noopener noreferrer">
+                  Open {studio.name.split(" · ")[0]}
+                </a>
+              )}
               {studio.canStartFromImage && (
                 <button className="button secondary small" type="button" onClick={onImportImage}>
                   Start a cartoon from PNG
