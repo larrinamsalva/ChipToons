@@ -8,7 +8,7 @@ export type ConnectionState = "manual-image" | "manual-video" | "planned";
 export interface StudioConnection {
   id: string;
   name: string;
-  url: string;
+  launchUrl: string | null;
   state: ConnectionState;
   description: string;
   instructions: string;
@@ -19,7 +19,7 @@ export const CREATIVE_STUDIOS: readonly StudioConnection[] = [
   {
     id: "framefield",
     name: "Framefield Studio · 3D & Animation",
-    url: "https://michaelwave369.github.io/FramefieldStudio/",
+    launchUrl: "https://michaelwave369.github.io/FramefieldStudio/",
     state: "manual-image",
     description: "Create a 3D shot and export a PNG still.",
     instructions: "Export a PNG from Framefield. Return here and choose Start a cartoon from PNG. Its 3D meshes and keyframes are not imported into ChipToons.",
@@ -28,7 +28,7 @@ export const CREATIVE_STUDIOS: readonly StudioConnection[] = [
   {
     id: "auralith",
     name: "Auralith369 · Art Finishing",
-    url: "https://michaelwave369.github.io/Auralith369/",
+    launchUrl: "https://michaelwave369.github.io/Auralith369/",
     state: "manual-image",
     description: "Finish original artwork and export a PNG.",
     instructions: "Export a PNG from Auralith, then start a new ChipToons cartoon from that image. Editable Auralith layers do not transfer.",
@@ -37,7 +37,7 @@ export const CREATIVE_STUDIOS: readonly StudioConnection[] = [
   {
     id: "paracut",
     name: "ParaCut · Video Editing",
-    url: "https://github.com/MichaelWave369/paracut",
+    launchUrl: "https://michaelwave369.github.io/paracut/studio.html",
     state: "manual-video",
     description: "Use ParaCut as a separate finishing editor for compatible media.",
     instructions: "Export your ChipToons WebM first. Check ParaCut's current source-media support and convert locally if necessary. No automatic video handoff is implemented.",
@@ -46,19 +46,19 @@ export const CREATIVE_STUDIOS: readonly StudioConnection[] = [
   {
     id: "domistika-xr",
     name: "Domistika XR · Immersive Worlds",
-    url: "https://michaelwave369.github.io/Domistika/xr.html",
+    launchUrl: "https://michaelwave369.github.io/Domistika/xr.html",
     state: "planned",
-    description: "Future immersive-scene connection.",
+    description: "Paint, sculpt, and explore an immersive workspace.",
     instructions: "Framefield has a documented read-only BPC mesh-preview route into Domistika XR. ChipToons itself does not yet import or export interactive XR scenes.",
     canStartFromImage: false,
   },
   {
     id: "cineswarm",
     name: "CineSwarm · Advanced Video Pipeline",
-    url: "https://github.com/MichaelWave369/CineSwarm",
+    launchUrl: null,
     state: "planned",
-    description: "Future opt-in local media orchestration.",
-    instructions: "CineSwarm needs separate model and hardware setup. ChipToons does not invoke models, render on external machines, or submit jobs to CineSwarm.",
+    description: "An advanced video pipeline that runs on your computer.",
+    instructions: "CineSwarm requires a local installation, models, and compatible hardware.",
     canStartFromImage: false,
   },
 ];
@@ -68,4 +68,4 @@ export const connectionLabel = (state: ConnectionState): string =>
     ? "Manual PNG handoff available"
     : state === "manual-video"
       ? "Manual video workflow"
-      : "Not connected yet";
+      : "Standalone studio";

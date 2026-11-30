@@ -2,15 +2,21 @@ import { describe, expect, it } from "vitest";
 import { CREATIVE_STUDIOS, connectionLabel } from "./studio-connections";
 
 describe("external creative studio catalog", () => {
-  it("keeps unique, HTTPS-only vetted targets", () => {
+  it("uses HTTPS studio launch pages and identifies the local-only tool", () => {
     expect(new Set(CREATIVE_STUDIOS.map((item) => item.id)).size).toBe(CREATIVE_STUDIOS.length);
+    expect(CREATIVE_STUDIOS.filter((studio) => !studio.launchUrl).map((studio) => studio.id))
+      .toEqual(["cineswarm"]);
     for (const studio of CREATIVE_STUDIOS) {
-      const url = new URL(studio.url);
-      expect(url.protocol).toBe("https:");
-      expect(["github.com", "michaelwave369.github.io"]).toContain(url.hostname);
       expect(studio.description.length).toBeGreaterThan(5);
       expect(studio.instructions.length).toBeGreaterThan(15);
+      if (studio.launchUrl) {
+        const url = new URL(studio.launchUrl);
+        expect(url.protocol).toBe("https:");
+        expect(url.hostname).toBe("michaelwave369.github.io");
+      }
     }
+    expect(CREATIVE_STUDIOS.find((studio) => studio.id === "paracut")?.launchUrl)
+      .toBe("https://michaelwave369.github.io/paracut/studio.html");
   });
 
   it("only offers image start for known, manual image sources", () => {
@@ -22,7 +28,7 @@ describe("external creative studio catalog", () => {
   });
 
   it("does not describe planned connections as active integrations", () => {
-    expect(connectionLabel("planned")).toBe("Not connected yet");
+    expect(connectionLabel("planned")).toBe("Standalone studio");
     expect(connectionLabel("manual-video")).toContain("Manual");
     expect(connectionLabel("manual-image")).toContain("Manual");
   });
