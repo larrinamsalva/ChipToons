@@ -684,6 +684,15 @@ export default function App() {
               <Icon name="help" size={21} />
             </button>
           </div>
+          <a
+            className="button secondary private-studio-link"
+            href="https://chiptoons-studio.larrina.chatgpt.site"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="lock" size={16} />
+            Open Private Studio
+          </a>
         </div>
       </header>
       {backupProgress && (

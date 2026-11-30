@@ -219,6 +219,10 @@ h3 {
   align-items: center;
   gap: 15px;
 }
+.private-studio-link {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .button {
   min-height: 45px;
   display: inline-flex;
@@ -2074,6 +2078,28 @@ input[type="color"] {
     font-size: 9px;
   }
 }
+@media (max-width: 1024px) {
+  .site-header {
+    height: auto;
+  }
+  .header-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px 15px;
+    padding-block: 12px;
+  }
+  .header-nav > a,
+  .header-nav > button {
+    padding-block: 12px;
+  }
+  .header-nav .active:after {
+    bottom: 4px;
+  }
+  .private-studio-link {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
 @media (max-width: 900px) {
   .header-nav {
     gap: 20px;
@@ -2081,9 +2107,6 @@ input[type="color"] {
   }
   .header-controls {
     gap: 7px;
-  }
-  .header-inner {
-    gap: 15px;
   }
   .brand {
     font-size: 23px;
@@ -2268,10 +2291,8 @@ input[type="color"] {
 }
 @media (max-width: 740px) {
   .header-inner {
-    padding: 0 20px;
-  }
-  .site-header {
-    height: 77px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: 20px;
   }
   .header-nav {
     display: none;
@@ -2797,7 +2818,7 @@ input[type="color"] {
     padding-right: 16px;
   }
   .header-inner {
-    padding: 0 16px;
+    padding-inline: 16px;
   }
   .header-controls .avatar-button {
     display: none;
