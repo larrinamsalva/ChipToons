@@ -219,6 +219,10 @@ h3 {
   align-items: center;
   gap: 15px;
 }
+.private-studio-link {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .button {
   min-height: 45px;
   display: inline-flex;
@@ -2268,16 +2272,23 @@ input[type="color"] {
 }
 @media (max-width: 740px) {
   .header-inner {
-    padding: 0 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 15px;
+    padding: 12px 20px;
   }
   .site-header {
-    height: 77px;
+    height: auto;
   }
   .header-nav {
     display: none;
   }
   .header-controls {
     margin-left: auto;
+  }
+  .private-studio-link {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
   .brand {
     font-size: 23px;
@@ -2797,7 +2808,7 @@ input[type="color"] {
     padding-right: 16px;
   }
   .header-inner {
-    padding: 0 16px;
+    padding-inline: 16px;
   }
   .header-controls .avatar-button {
     display: none;
