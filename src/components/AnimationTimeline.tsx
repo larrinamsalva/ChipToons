@@ -1,3 +1,4 @@
+import { CharacterDirections } from "./CharacterDirections";
 import { CategoryDirections } from "./CategoryDirections";
 import { SHOT_STYLES, shotNeedsReview } from "../camera-shots";
 import { participationWindow } from "../participation-model";
@@ -280,8 +281,7 @@ function ActionPreview({
   return (
     <Modal title="Try this action" onClose={onClose} wide>
       <p className="field-hint">
-        Preview only. Your saved scene stays as it is until you choose Apply
-        action.
+        Preview only. Your saved scene stays as it is until you apply your changes.
       </p>
       <div className="action-preview">
         <Stage project={project} scene={scene} time={time.seconds} />
@@ -766,6 +766,13 @@ export function AnimationTimeline({
         </button>
       </div>
       <CategoryDirections category="animation" />
+      <CharacterDirections key={scene.id} project={project} scene={scene} selected={target}
+        onPreview={setPreview} onApply={(next, id) => {
+          if (!commit({ elements: next.elements, interactions: next.interactions, cameraShots: next.cameraShots })) return false;
+          choose(id);
+          onSeek(0);
+          return true;
+        }} />
       {help && (
         <ol className="timeline-help">
           <li>

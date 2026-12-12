@@ -1,0 +1,35 @@
+.actor-direction {
+  background: var(--mint);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 12px 0 18px;
+  color: var(--text);
+  text-align: left;
+  min-width: 0;
+}
+.actor-direction summary {
+  padding: 14px 16px;
+  font-weight: 750;
+  font-size: 1.05rem;
+  min-height: 48px;
+  cursor: pointer;
+}
+.actor-direction summary svg { vertical-align: middle; margin: 0 5px; }
+.direction-sheet { display: grid; gap: 12px; padding: 0 16px 16px; grid-template-columns: minmax(0, 1fr); }
+.direction-sheet p { color: var(--text); line-height: 1.5; font-size: 1rem; margin: 0; }
+.direction-sheet label:not(.inline-check) { display: grid; gap: 6px; min-width: 0; color: var(--text); font-weight: 650; font-size: 1rem; }
+.direction-sheet :is(textarea, select, input[type=number]) {
+  width: 100%; min-width: 0; min-height: 44px; padding: 10px;
+  color: var(--text); background: var(--field); font: inherit; font-weight: 500;
+  border-radius: 9px; border: 1px solid var(--muted);
+}
+.direction-sheet ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.direction-sheet li label:not(.inline-check) { grid-template-columns: 1fr 5.5rem; align-items: center; overflow-wrap: anywhere; }
+.direction-sheet details { border-block: 1px solid var(--muted); padding-bottom: 6px; }
+.direction-sheet details summary { padding-inline: 0; }
+.direction-sheet .inline-check { min-height: 44px; color: var(--text); font-size: 1rem; }
+.direction-tools { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
+.direction-tools > * { flex: 1 1 11rem; min-width: 0; }
+.direction-sheet .button { white-space: normal; min-height: 44px; }
+.direction-sheet [role] { padding: 12px; border-radius: 8px; background: var(--surface); border-left: 5px solid var(--ring); }
+.direction-sheet [role=alert] { border-color: var(--primary); }
