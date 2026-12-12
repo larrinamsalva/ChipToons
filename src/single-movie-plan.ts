@@ -27,6 +27,8 @@ export interface MoviePart {
 }
 
 export interface MovieRange {
+  /** 720p can be made with either writer. Older receipts omit this field. */
+  offline?: boolean;
   start: number;
   end: number;
 }

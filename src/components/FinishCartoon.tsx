@@ -122,7 +122,8 @@ export function FinishCartoon({
           height: movie.height,
           duration: movie.recordedDuration,
           plan: [{ start: 0, end: movie.duration }],
-          ranges: [{ start: 0, end: movie.recordedDuration }],
+          ranges: [{ start: 0, end: movie.recordedDuration,
+            offline: movie.width === 1920 || (movie.width === 1280 && renderSettings.offline) }],
           burned: renderSettings.captions && project.captions.length > 0,
           expectAudio: renderSettings.audio && expectedAudio,
         });
@@ -318,6 +319,13 @@ export function FinishCartoon({
             </select>
           </label>
           <div className="export-checks">
+            {hdAvailable && settings.width === 1280 && (
+              <label className="inline-check">
+                <input type="checkbox" checked={!!settings.offline} disabled={running}
+                  onChange={e => setSettings({ ...settings, offline: e.target.checked })} />
+                Encode every 720p frame
+              </label>
+            )}
             <label className="inline-check">
               <input
                 type="checkbox"
@@ -343,19 +351,15 @@ export function FinishCartoon({
           </div>
         </div>
         <p className="field-hint">
-          Export normally takes about the cartoon’s running time; 1080p may
-          take longer because it draws and encodes every frame. Keep this tab visible.
-          The limit is {exportLimit()} seconds on this device; recordings and
-          artwork remain saved if export fails. MP4 is not offered in this
-          release. 1080p takes more time and storage; try a shorter segment or
-          lower resolution if your device cannot keep up.
+          Choose 720p and “Encode every 720p frame” when available for exact
+          picture timing. This can take longer than playback. Keep the tab visible.
+          Each file can be up to {exportLimit()} seconds on this device.
+          If an export fails, try a shorter part. Your artwork and recordings stay saved.
         </p>
         {settings.width === 1920 && (
           <p className="media-notice" role="status">
-            1080p parts are playable and downloadable individually. To join a
-            complete episode in ChipToons, export matching 800 × 450 or
-            1280 × 720 VP8 parts instead; the movie builder does not yet accept
-            1080p.
+            1080p encodes every frame. Use matching VP8 parts to join them in
+            Make One Complete Movie on a supported desktop.
           </p>
         )}
         {!formats.length && (

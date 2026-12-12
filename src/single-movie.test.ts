@@ -94,3 +94,11 @@ describe("single movie planning", () => {
     expect(hd).toContain("2\n00:00:");
   });
 });
+
+it("uses the right caption offset for each 720p writer", () => {
+  const project = starterProject("kindness");
+  project.captions = [{ id: "test", sceneId: project.scenes[0].id, start: .2, end: 1, text: "Hello" }];
+  const plan = [{ start: 0, end: 4 }];
+  expect(singleMovieSrt(project, plan, [{ ...plan[0], offline: true }], 1280)).toContain("00:00:00,200");
+  expect(singleMovieSrt(project, plan, plan, 1280)).toContain("00:00:00,350");
+});

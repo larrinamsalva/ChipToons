@@ -213,7 +213,7 @@ export function isChromiumWebmRecording(bytes: Uint8Array, fileSize: number) {
   return webmWritingApp(bytes, fileSize) === "Chrome";
 }
 
-// The offline 1080p exporter uses Mediabunny, while the existing 450p/720p
+// The offline 720p/1080p exporter uses Mediabunny, while the existing 450p/720p
 // real-time exporter uses Chromium's MediaRecorder. Container identity is only
 // one gate: the movie worker also checks tracks, timestamps and decoded frames.
 export function isOfflineWebmRecording(bytes: Uint8Array, fileSize: number) {

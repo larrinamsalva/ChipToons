@@ -84,7 +84,7 @@ export function publishingChapters(project: Project, movie: PublishingMovie): Pu
   const boundaries = project.scenes.map((scene, index) => {
     const time = sceneStart(project, index);
     const part = movie.plan.findIndex(range => range.start <= time && time < range.end);
-    const seconds = part < 0 ? -1 : Math.floor(movie.ranges[part].start + moviePictureLead(movie.width) + time - movie.plan[part].start);
+    const seconds = part < 0 ? -1 : Math.floor(movie.ranges[part].start + moviePictureLead(movie.width, movie.ranges[part].offline) + time - movie.plan[part].start);
     return { seconds: index === 0 ? 0 : seconds,
       title: scene.storyCard?.kind === "chapter" ? scene.storyCard.title : scene.title };
   });
