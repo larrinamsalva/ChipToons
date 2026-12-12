@@ -85,6 +85,7 @@ async function render(
   name: string,
   seconds: number,
   options: {
+    offline?: boolean;
     width?: 800 | 1280 | 1920;
     fps?: 15 | 24;
     codec?: "vp8" | "vp9";
@@ -112,6 +113,7 @@ async function render(
     await page
       .getByLabel("Video export resolution")
       .selectOption(String(width));
+  if (options.offline) await page.getByLabel("Encode every 720p frame").check();
   if (options.fps)
     await page
       .getByLabel("Video export frame rate")
@@ -407,11 +409,13 @@ test("1080p WebM decodes moving cartoon frames, captions and mixed speech and mu
   expect(Math.max(...caption)).toBeLessThan(80);
 });
 
-test("joins two genuine 1080p WebM exports with all frames and continuous sound", async ({ page }, info) => {
+for (const width of [1920, 1280] as const) {
+const height = width * 9 / 16;
+test(`joins two genuine ${height}p WebM exports with all frames and continuous sound`, async ({ page }, info) => {
   test.setTimeout(240_000);
   const project = segmentedProject(movieProofArtwork);
   await restore(page, project);
-  const options = { width: 1920 as const, limit: 4 };
+  const options = { width, limit: 4, offline: width === 1280 };
   const first = await render(page, info, "hd-movie-part-one", 4, { ...options, segment: 1 });
   await page.getByRole("button", { name: "Back to studio", exact: true }).click();
   const second = await render(page, info, "hd-movie-part-two", 4, { ...options, segment: 2 });
@@ -427,12 +431,12 @@ test("joins two genuine 1080p WebM exports with all frames and continuous sound"
   }
   await page.getByRole("button", { name: "Make One Complete Movie", exact: true }).click();
   const movie = await downloadAndVerifyMovie(page, info, files, [4, 4]);
-  expect(movie.width).toBe(1920);
-  expect(movie.height).toBe(1080);
+  expect(movie.width).toBe(width);
+  expect(movie.height).toBe(height);
   expect(movie.frames).toBeGreaterThanOrEqual(116);
   await page.getByRole("button", { name: "Prepare for YouTube", exact: true }).click();
   const kit = page.getByRole("dialog", { name: "Prepare for YouTube" });
-  await expect(kit.getByText(/1920 × 1080 · WebM/)).toBeVisible();
+  await expect(kit.getByText(`${width} × ${height} · WebM`, { exact: false })).toBeVisible();
   const pending = page.waitForEvent("download");
   await kit.getByRole("button", { name: "Download YouTube SRT", exact: true }).click();
   const captions = await readFile((await (await pending).path())!, "utf8");
@@ -442,6 +446,8 @@ test("joins two genuine 1080p WebM exports with all frames and continuous sound"
   expect(starts).toHaveLength(4);
   expect(starts[2]).toBeCloseTo(movie.parts[1].start + 0.25, 3);
 });
+
+}
 
 test("local 2D cartoon finish survives a reused puppet and real animated WebM", async ({ page }, info) => {
   test.setTimeout(120_000);
@@ -2867,4 +2873,17 @@ test("real 30-second VP8/Opus finale shows the fixed wagon park as BOTH cartoon 
     body: JSON.stringify({ depart, roll, celebrate, rollingRms }, null, 2),
     contentType: "application/json",
   });
+});
+
+
+test("offline 720p delivers every 24 fps frame and starts the mix on picture time", async ({ page }, info) => {
+  test.setTimeout(90000);
+  await restore(page, shortProject());
+  const { pcm, decodedFrames } = await render(page, info, "offline-720p", 4,
+    { width: 1280, fps: 24, offline: true });
+  expect(decodedFrames).toBe(96);
+  // The music starts at zero. A 150 ms recording lead would silence this window.
+  const samples = Array.from({ length: 640 }, (_, n) => pcm.readFloatLE(n * 4));
+  expect(Math.max(...samples.map(Math.abs))).toBeGreaterThan(.005);
+  expect(Math.abs(pcm.length / 32000 - 4)).toBeLessThan(.03);
 });

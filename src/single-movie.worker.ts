@@ -25,9 +25,9 @@ async function copyPart(part: MoviePart, startFrames: number, videoSource: Encod
   const input = new Input({ formats: [WEBM], source: new BlobSource(part.file, { maxCacheSize: 8 * 1024 * 1024 }) });
   try {
     const prefix = new Uint8Array(await part.file.slice(0, WEBM_METADATA_LIMIT).arrayBuffer());
-    const offline = part.media.width === 1920;
-    if (offline ? !isOfflineWebmRecording(prefix, part.file.size) :
-      !isChromiumWebmRecording(prefix, part.file.size))
+    const offline = isOfflineWebmRecording(prefix, part.file.size);
+    if (offline ? ![1280, 1920].includes(part.media.width) :
+      part.media.width === 1920 || !isChromiumWebmRecording(prefix, part.file.size))
       throw new Error("Use a matching VP8 ChipToons export. Other WebM writers can use different sound padding.");
     const digest = await deliveryDigest(part.file, signal);
     if (digest.sha256 !== part.sha256) throw new Error("The file changed after it was checked. Choose it again.");
@@ -137,7 +137,7 @@ async function copyPart(part: MoviePart, startFrames: number, videoSource: Encod
     if (localEnd > latestEnd) throw timingError();
     const endFrames = startFrames + Math.ceil(localEnd * 1000 - 1e-7) * (RATE / 1000);
     await silence(endFrames);
-    return endFrames;
+    return { endFrames, offline };
   } finally {
     input.dispose();
   }
@@ -185,14 +185,16 @@ async function assemble({ parts, directory, name }: MovieWorkerRequest) {
       progress(0);
       const start = endFrames / RATE;
       try {
-        endFrames = await copyPart(part, endFrames, video, audio, progress);
+        const result = await copyPart(part, endFrames, video, audio, progress);
+        endFrames = result.endFrames;
+        ranges.push({ start, end: endFrames / RATE, offline: result.offline });
       } catch (error) {
         checkDeliveryAbort(task.signal);
         const message = error instanceof Error ? error.message : "This part could not be read.";
         if (error instanceof DOMException && error.name === "QuotaExceededError") throw error;
         throw new Error(`Part ${index + 1}. ${message}`, { cause: error });
       }
-      ranges.push({ start, end: endFrames / RATE });
+
     }
     checkDeliveryAbort(task.signal);
     video.close();

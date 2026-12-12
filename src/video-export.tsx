@@ -16,6 +16,8 @@ export interface ExportSettings {
   mime: string;
   width: 800 | 1280 | 1920;
   fps: 15 | 24;
+  /** Opt into frame-by-frame 720p. 1080p always uses this path. */
+  offline?: boolean;
   captions: boolean;
   audio: boolean;
   range?: SceneRange;
@@ -238,18 +240,22 @@ async function exportHighDefinition(
     AudioBufferSource, BufferTarget, CanvasSource, Output, WebMOutputFormat,
     canEncodeAudio, canEncodeVideo,
   } = await import("mediabunny");
+  const width = settings.width;
+  const height = width * 9 / 16;
+  const bitrate = width === 1920 ? 4500000 : 2500000;
+  const resolution = height + "p";
   const codec = settings.mime.includes("vp9") ? "vp9" : "vp8";
-  if (!await canEncodeVideo(codec, { width: 1920, height: 1080, frameRate: settings.fps, bitrate: 4500000 }) ||
+  if (!await canEncodeVideo(codec, { width, height, frameRate: settings.fps, bitrate }) ||
       settings.audio && (!globalThis.OfflineAudioContext ||
         !await canEncodeAudio("opus", { sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 })))
-    throw new Error("This browser cannot encode offline 1080p WebM. Choose 720p or try a current desktop Chromium browser.");
+    throw new Error("This browser cannot encode offline " + resolution + " WebM. Choose real-time 720p or try desktop Chromium.");
   check(signal);
   const canvas = document.createElement("canvas");
-  canvas.width = 1920;
-  canvas.height = 1080;
+  canvas.width = width;
+  canvas.height = height;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas rendering is unavailable.");
-  onProgress({ phase: "Preparing 1080p artwork…", seconds: 0, fraction: 0 });
+  onProgress({ phase: "Preparing " + resolution + " artwork…", seconds: 0, fraction: 0 });
   for (const asset of rangeArtwork(project, range)) {
     await loadImage(asset.dataUrl, signal);
     check(signal);
@@ -263,13 +269,15 @@ async function exportHighDefinition(
       const buffers = await prepareAudio(decoder, project,
         phase => onProgress({ phase, seconds: 0, fraction: 0 }), range, cache);
       check(signal);
-      const offline = new OfflineAudioContext(2, Math.ceil((range.duration + EXPORT_RECORDING_LEAD_SECONDS) * 48000), 48000);
+      const offline = new OfflineAudioContext(2, Math.ceil(range.duration * 48000), 48000);
       const graph = mixingGraph(offline, offline.destination, project.mixer);
       const nodes = new Set<AudioBufferSourceNode>();
       try {
         scheduleAudio(offline, project, buffers, graph, range.start, range.end,
-          EXPORT_RECORDING_LEAD_SECONDS, nodes);
-        onProgress({ phase: "Mixing 1080p sound…", seconds: 0, fraction: 0 });
+          // Frame zero is the first authored picture. Only MediaRecorder
+          // has a warm-up interval. Schedule offline PCM on the same clock.
+          0, nodes);
+        onProgress({ phase: "Mixing " + resolution + " sound…", seconds: 0, fraction: 0 });
         renderedAudio = await offline.startRendering();
         check(signal);
       } finally {
@@ -282,7 +290,7 @@ async function exportHighDefinition(
 
   const target = new BufferTarget();
   const output = new Output({ format: new WebMOutputFormat(), target });
-  const video = new CanvasSource(canvas, { codec, bitrate: 4500000, keyFrameInterval: 2 });
+  const video = new CanvasSource(canvas, { codec, bitrate, keyFrameInterval: 2 });
   const sound = renderedAudio ? new AudioBufferSource({ codec: "opus", bitrate: 128000 }) : undefined;
   output.addVideoTrack(video);
   if (sound) output.addAudioTrack(sound);
@@ -300,7 +308,7 @@ async function exportHighDefinition(
       await paintStage(context, project, Math.min(range.end - 0.001, range.start + at), settings, signal);
       await video.add(at, Math.min(1 / settings.fps, range.duration - at));
       if (i % settings.fps === 0 || i === frames - 1)
-        onProgress({ phase: "Encoding every 1080p frame…", seconds: at,
+        onProgress({ phase: "Encoding every " + resolution + " frame…", seconds: at,
           fraction: Math.min(0.98, (i + 1) / frames) });
     }
     await audioJob;
@@ -312,17 +320,17 @@ async function exportHighDefinition(
   }
   const buffer = target.buffer;
   if (!buffer || buffer.byteLength < 1000 || buffer.byteLength > 80 * 1024 * 1024)
-    throw new Error("The 1080p movie is empty or exceeds 80 MB. Export shorter scene parts.");
+    throw new Error("The " + resolution + " movie is empty or exceeds 80 MB. Export shorter scene parts.");
   const blob = new Blob([buffer], { type: "video/webm" });
   check(signal);
-  onProgress({ phase: "Checking the playable 1080p movie…", seconds: range.duration, fraction: 0.99 });
+  onProgress({ phase: "Checking the playable " + resolution + " movie…", seconds: range.duration, fraction: 0.99 });
   const verified = await verifyVideo(blob, signal);
-  if (verified.width !== 1920 || verified.height !== 1080 ||
+  if (verified.width !== width || verified.height !== height ||
       verified.duration < range.duration - 0.05 || verified.duration > range.duration + 1)
-    throw new Error("The 1080p movie has unexpected dimensions or duration.");
+    throw new Error("The " + resolution + " movie has unexpected dimensions or duration.");
   onProgress({ phase: "Ready to download", seconds: range.duration, fraction: 1 });
   return { blob, mime: settings.mime, duration: range.duration, recordedDuration: verified.duration,
-    frames, width: 1920, height: 1080, audio: settings.audio };
+    frames, width, height, audio: settings.audio };
 }
 export async function exportVideo(
   source: Project,
@@ -344,7 +352,7 @@ export async function exportVideo(
     );
   if (![800, 1280, 1920].includes(settings.width) || ![15, 24].includes(settings.fps))
     throw new Error("Choose supported export settings.");
-  if (settings.width === 1920)
+  if (settings.width === 1920 || (settings.width === 1280 && settings.offline))
     return exportHighDefinition(project, settings, range, signal, onProgress, cache);
   const height = (settings.width * 450) / 800,
     canvas = document.createElement("canvas");
