@@ -140,7 +140,8 @@ export function Editor({
   onAssistant: () => void;
 }) {
   const [backupReminder, setBackupReminder] = useState(true);
-  const [guidedProduction, setGuidedProduction] = useState(startGuidedProduction);
+  const [guidedProduction, setGuidedProduction] = useState<false | "short" | "entire">(
+    startGuidedProduction ? project.episodeMilestones ? "entire" : "short" : false);
   const [overview, setOverview] = useState(false),
     [reference, setReference] = useState(false),
     [guide, setGuide] = useState(false);
@@ -163,7 +164,7 @@ export function Editor({
       tab?: "sound" | "captions";
       coverageGapTime?: number;
     } | null>(null),
-    [finish, setFinish] = useState(false);
+    [finish, setFinish] = useState<boolean | "publishing">(false);
   const [clock] = useState(() => new PlaybackClock());
   const [scope, setScope] = useState<"episode" | "scene">("episode");
   const [loop, setLoop] = useState(false);
@@ -775,7 +776,8 @@ export function Editor({
           Let’s bring your story to life.
         </div>
         <div className="toolbar-actions">
-          <button className="button secondary small" onClick={() => { halt(); setGuidedProduction(true); }}>My First Cartoon</button>
+          <button className="button secondary small" onClick={() => { halt(); setGuidedProduction("short"); }}>My First Cartoon</button>
+          <button className="button secondary small" onClick={() => { halt(); setGuidedProduction("entire"); }}>Make an Entire Cartoon</button>
           <button
             className="button secondary small"
             onClick={() => {
@@ -1919,7 +1921,7 @@ export function Editor({
           onClose={() => setReference(false)}
         />
       )}
-      {guidedProduction && <GuidedProduction project={project} onChange={guidedReviewedSteps => onChange({ ...project, guidedReviewedSteps })} onClose={() => setGuidedProduction(false)} onReview={issue => {
+      {guidedProduction && <GuidedProduction entire={guidedProduction === "entire"} project={project} onChange={changes => onChange({ ...project, ...changes })} onClose={() => setGuidedProduction(false)} onReview={issue => {
         setGuidedProduction(false);
         halt();
         if (issue.sceneIndex !== undefined) selectScene(issue.sceneIndex);
@@ -1929,7 +1931,16 @@ export function Editor({
       }} onStep={step => {
         setGuidedProduction(false);
         halt();
-        if (step === "story") { setScriptStep(undefined); setScriptOpen(true); }
+        if (step === "idea") {
+          setPanel("story");
+          setMobilePanel("properties");
+          requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>(".properties-panel textarea")?.focus());
+        }
+        else if (step === "board") setOverview(true);
+        else if (step === "camera") setShotEditor({ id: project.scenes[index].cameraShots?.[0]?.id });
+        else if (step === "publish") setFinish("publishing");
+        else if (step === "review") setFinish(true);
+        else if (step === "story") { setScriptStep(undefined); setScriptOpen(true); }
         else if (step === "characters") onLibrary(index);
         else if (step === "world") { setPanel("scene"); setWorldOpen(true); setMobilePanel("properties"); }
         else if (step === "voice") openVoice(undefined, "narration");
@@ -2147,6 +2158,7 @@ export function Editor({
           }
         >
           <FinishCartoon
+            startPublishing={finish === "publishing"}
             project={project}
             onStoryCards={() => { setFinish(false); setStoryCardsOpen(true); }}
             saveStatus={saveStatus}

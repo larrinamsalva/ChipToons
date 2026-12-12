@@ -26,6 +26,7 @@ const YouTubeKit = lazy(() => import("./YouTubeKit").then(module => ({ default: 
 const EpisodeDelivery = lazy(() => import("./EpisodeDelivery").then(module => ({ default: module.EpisodeDelivery })));
 
 export function FinishCartoon({
+  startPublishing = false,
   project,
   onClose,
   onVoices,
@@ -35,6 +36,7 @@ export function FinishCartoon({
   saveStatus,
   onScene,
 }: {
+  startPublishing?: boolean;
   project: Project;
   onClose: () => void;
   onVoices: () => void;
@@ -50,7 +52,7 @@ export function FinishCartoon({
     typeof globalThis.AudioEncoder === "function" &&
     typeof globalThis.OfflineAudioContext === "function";
   const [deliveryOpen, setDeliveryOpen] = useState(false);
-  const [publishing, setPublishing] = useState<{ open: boolean; joined?: PublishingMovie; parts?: PublishingParts }>();
+  const [publishing, setPublishing] = useState<{ open: boolean; joined?: PublishingMovie; parts?: PublishingParts }>({ open: startPublishing });
   const publishingOpen = !!publishing?.open;
   const publishingButton = useRef<HTMLButtonElement>(null);
   const [delivery, setDelivery] = useState<{ limit: number; focus: (segment: ExportSegment, index: number) => void }>();

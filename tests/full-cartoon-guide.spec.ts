@@ -1,0 +1,33 @@
+import { test, expect } from "@playwright/test";
+import { demo, backup, saved, restore } from "./production-helpers";
+
+test("the long guide saves reviews, opens real studios, resumes and restores", async ({ page }, info) => {
+  test.setTimeout(90000);
+  await demo(page);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const title = "Make an Entire Cartoon";
+  const guide = page.getByRole("dialog", { name: title });
+  await button(title).click();
+  await guide.getByLabel("Start with one idea").check();
+  await guide.getByLabel("Frame the action").check();
+  await guide.getByLabel("Record voices and mix sound").check();
+  await expect(guide.getByLabel("3 of 12 steps reviewed")).toHaveAttribute("value", "3");
+  await info.attach("Episode guide", { body: await page.screenshot(), contentType: "image/png" });
+  await button("Edit my story idea").click();
+  await expect(page.getByLabel("Your original spark")).toBeFocused();
+  await saved(page);
+  const copy = (await backup(page)).data;
+  expect(copy.episodeMilestones).toEqual(["idea", "camera"]);
+  expect(copy.guidedReviewedSteps).toEqual(["voice", "music"]);
+  await page.reload();
+  const card = page.locator(".project-guide-progress").filter({ hasText: "3 of 12 steps reviewed" });
+  await card.getByRole("button").click();
+  await expect(guide.getByLabel("Frame the action")).toBeChecked();
+  await button("Direct the camera").click();
+  await expect(page.getByRole("dialog", { name: "Direct My Cartoon Camera" })).toBeVisible();
+  await restore(page, copy);
+  await button(title).click();
+  await expect(guide.getByLabel("Frame the action")).toBeChecked();
+  await button("Open YouTube preparation").click();
+  await expect(page.getByRole("dialog", { name: "Prepare for YouTube" })).toBeVisible();
+});
