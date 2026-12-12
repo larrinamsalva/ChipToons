@@ -56,6 +56,8 @@ export interface ElementKeyframe extends TimedKey, ElementValues {
   joints?: JointSnapshot;
 }
 export interface ElementAnimation {
+  /** Authored lower-body keys already contain the stance and weight transfer. */
+  footing?: "keyed";
   keyframes: ElementKeyframe[];
   blink: boolean;
   idle: "none" | "breathe" | "float";
@@ -118,6 +120,7 @@ export function validElementAnimation(
   return (
     record(v) &&
     typeof v.blink === "boolean" &&
+    (v.footing === undefined || (v.footing === "keyed" && !!puppetParts)) &&
     inList(v.idle, ["none", "breathe", "float"]) &&
     keysValid(
       v.keyframes,

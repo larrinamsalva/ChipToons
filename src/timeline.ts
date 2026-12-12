@@ -237,10 +237,13 @@ export function sceneElementAt(project: Project, scene: Scene, element: SceneEle
   const authored = elementAt(element, local, scene.duration, calm);
   // Feed the same deterministic polished frame to the stage, camera and
   // hand interactions. The project option is opt-in and never writes keys.
-  const motion = cinematicMotionAt(project, element, authored, local,
+  // The director bakes contact and weight into editable joints. A second
+  // velocity-based gait here would move planted feet and distort seated keys.
+  const keyed = element.animation?.footing === "keyed";
+  const motion = keyed ? authored : cinematicMotionAt(project, element, authored, local,
     scene.duration, calm, time => elementAt(element, time, scene.duration, true),
     scene);
-  const frame = cinematicGaitAt(project, element, motion, local,
+  const frame = keyed ? motion : cinematicGaitAt(project, element, motion, local,
     scene.duration, calm, time => elementAt(element, time, scene.duration, true));
   if (!element.voiceMouth?.length || calm ||
       !supportsVoiceMouth(project.characters.find(character => character.id === element.characterId), element)) return frame;
@@ -330,6 +333,7 @@ export function putElementKey(
     { ...k, ...patch, id: old?.id ?? k.id },
   ].sort((a, b) => a.time - b.time);
   return {
+    ...(element.animation?.footing ? { footing: element.animation.footing } : {}),
     blink: element.animation?.blink ?? true,
     idle: element.animation?.idle ?? "none",
     keyframes: keys,

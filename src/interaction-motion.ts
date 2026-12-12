@@ -137,10 +137,16 @@ export function sampleInteractions(project: Project, scene: Scene, time: number,
         Math.min(action.finish, from + 0.35) : action.attach;
       const until = receiving ? action.release?.time ?? action.finish :
         receiver?.time ?? action.release?.time ?? action.finish;
-      if (t < from || t > until) continue;
+      // A directed handoff holds the giver at contact until the receiver
+      // closes their hand. Original, unmarked interactions keep their timing.
+      const directed = elements.get(action.actorId)?.animation?.footing === "keyed";
+      const retreat = directed && !receiving && receiver
+        ? Math.min(action.finish, until + .35) : until;
+      if (t < from || t > retreat) continue;
       const down = action.kind === "point" ? 0.24 : 0.18;
+      const relax = retreat > until ? until : Math.max(peak, until - down);
       const amount = (action.kind === "point" ? 85 : 33) *
-        smooth(from, peak, t) * (1 - smooth(Math.max(peak, until - down), until, t));
+        smooth(from, peak, t) * (1 - smooth(relax, retreat, t));
       // In Cinematic handoffs, BOTH performers aim at the shared story
       // object. Targeting the other person's torso near transfer would
       // exceed real articulated arm reach and force the elbow to disappear.
