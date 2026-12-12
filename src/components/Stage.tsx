@@ -1,3 +1,4 @@
+import { Sunroom } from "./Sunroom";
 import { StoryCardArt } from "./StoryCardArt";
 import { projectFocusPoint, focusAnchor, focusLayout, focusTiming, sceneCaptionBand } from "../focus-motion";
 import { participationAt } from "../participation-model";
@@ -383,6 +384,9 @@ export const Stage = memo(function Stage({
   const background = backgroundAt(scene, t, calmPreview);
   const night = scene.background === "moonlight";
   const classroom = scene.background === "classroom";
+  const room = classroom && scene.sunroom;
+  const roomTime = calmPreview ? 0 : t;
+  const roomCamera = scene.gentleDepth && !calmPreview ? camera : { x: 400, y: 225, zoom: 1 };
   const premium = project.visualStyle === "storybook-cinematic";
   const cameraTransform = `translate(400 225) scale(${camera.zoom}) translate(${-camera.x} ${-camera.y})`;
   function point(e: PointerEvent<SVGGElement>) {
@@ -486,7 +490,7 @@ export const Stage = memo(function Stage({
             transform={`translate(${background.x} ${background.y}) translate(400 225) scale(${background.scale}) translate(-400 -225)`}
             opacity={background.opacity}
           >
-            {classroom ? (
+            {room ? <Sunroom prefix={clipPrefix} time={roomTime} camera={roomCamera} light={room} /> : classroom ? (
               <g>
                 {premium && <WorkshopDepthLayer depth="behind" camera={camera} calm={calmPreview} prefix={clipPrefix} />}
                 <rect
@@ -615,7 +619,7 @@ export const Stage = memo(function Stage({
             <g transform={`rotate(${background.sway} 400 450)`}>
               <BackgroundArt background={scene.background} />
             </g>
-            {premium && classroom && <g pointerEvents="none" data-cinematic-workshop-lighting="true">
+            {premium && classroom && !room && <g pointerEvents="none" data-cinematic-workshop-lighting="true">
               <path d="M520 70L712 70L800 400L405 400Z" fill="#fff7dd" opacity=".12" />
               <rect width="800" height="450"
                 fill={`url(#${clipPrefix}-premium-sunlight)`} />
@@ -880,7 +884,8 @@ export const Stage = memo(function Stage({
               <circle r="11" fill="#fff" stroke="#5933a6" strokeWidth="3" strokeDasharray="4 3" />
               <path d="M-4 0h8m-4-4v8" stroke="#5933a6" strokeWidth="2" />
             </g>}
-            {premium && classroom && <WorkshopDepthLayer depth="front" camera={camera} calm={calmPreview} prefix={clipPrefix} />}
+            {room ? <Sunroom prefix={clipPrefix} time={roomTime} camera={roomCamera} light={room} front /> :
+              premium && classroom && <WorkshopDepthLayer depth="front" camera={camera} calm={calmPreview} prefix={clipPrefix} />}
             {anchorMarkers?.map(({ actorId, grip }) => {
               const actor = scene.elements.find(item => item.id === actorId);
               if (!actor) return null;

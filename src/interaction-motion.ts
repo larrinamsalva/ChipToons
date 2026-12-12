@@ -159,9 +159,14 @@ export function sampleInteractions(project: Project, scene: Scene, time: number,
       const aimTime = receiving || target?.id === receiver?.actorId || target?.id === action.actorId
         ? receiver?.time ?? action.start : action.start;
       const aimed = target ? sample(target, aimTime) : undefined;
+      // Lift through both hands, then let the prop settle on the authored
+      // release point. Use one deterministic target for the shared contact.
+      const lift = directed && action.kind !== "point" && !calm
+        ? 27 * smooth(action.attach, action.attach + .72, t) *
+          (action.release ? 1 - smooth(action.release.time - .64, action.release.time, t) : 1) : 0;
       const direction = aimed && aimed.x < sample(actor, aimTime).x ? -1 : 1;
       frame = reach(project, character(actor), actor, frame, grip, amount, direction,
-        aimed ? { x: aimed.x, y: aimed.y } : undefined, action.kind === "point" ? 85 : 33, calm);
+        aimed ? { x: aimed.x, y: aimed.y - lift } : undefined, action.kind === "point" ? 85 : 33, calm);
     }
     return frame;
   }

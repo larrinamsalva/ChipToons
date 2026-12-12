@@ -39,6 +39,7 @@ export function Dashboard({
   onScoutMarkItSafeDemo,
   onScoutWagonWheelDemo,
   onScoutTidyWorkshopDemo,
+  onSunroom,
   onScoutArticulatedWorkshopDemo,
   onUpload,
   onCreateSequence,
@@ -77,6 +78,7 @@ export function Dashboard({
   onScoutMarkItSafeDemo: () => void;
   onScoutWagonWheelDemo: () => void;
   onScoutTidyWorkshopDemo: () => void;
+  onSunroom: () => void;
   onScoutArticulatedWorkshopDemo: () => void;
   onParticipationDemo: (example: TransformExample) => void;
   onUpload: () => void;
@@ -113,6 +115,16 @@ export function Dashboard({
           Your stories stay with you
         </span>
       </div>
+      <section aria-label="Featured cartoon" className="sunroom-start">
+        <img width="640" height="360" alt="Milo and Bea holding a book with a flower bookmark"
+          src={import.meta.env.BASE_URL + "sunroom-cover.jpg"} />
+        <div>
+          <span className="eyebrow">EDITABLE CARTOON · 1:15</span>
+          <h2>Milo &amp; Bea • The Sneezing Book</h2>
+          <p>A book just sneezed! Press Play cartoon to find out why. You can change each scene and replace the two synthetic voices in your own copy.</p>
+        </div>
+        <button className="button primary" onClick={onSunroom}><Icon name="play" /> Open The Sneezing Book</button>
+      </section>
       <CategoryDirections category="start" />
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
