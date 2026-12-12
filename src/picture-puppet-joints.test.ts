@@ -1,3 +1,4 @@
+import { alignPictureLegs } from "./picture-joint-guide";
 import { describe, expect, it } from "vitest";
 import { picturePuppet } from "./picture-studio";
 import type { PreparedPart } from "./picture-studio";
@@ -64,5 +65,35 @@ describe("picture cutouts as articulated puppets", () => {
     const element = makeScene([item.character!]).elements[0];
     const walk = presetAnimation(element, 5, "walk", 0, 3, rig);
     expect(walk.keyframes.some(frame => frame.joints?.leftLeg?.angle)).toBe(true);
+  });
+});
+
+describe("guided joint placement", () => {
+  const traced = (): import("./puppet-model").PuppetRig => picturePuppet("My cutout", [
+    cutout("torso", 80, 60, 55, 70),
+    cutout("leftLeg", 58, 120, 25, 46), cutout("leftShin", 60, 157, 24, 35),
+    cutout("leftFoot", 56, 185, 27, 18),
+    cutout("rightLeg", 101, 120, 25, 46), cutout("rightShin", 100, 157, 24, 35),
+    cutout("rightFoot", 104, 185, 28, 18),
+  ]).character.puppet;
+  it("straightens both chains without moving the traced artwork or changing the source", () => {
+    const initial = traced(), saved = structuredClone(initial);
+    const aligned = alignPictureLegs(initial);
+    expect(initial).toEqual(saved);
+    const start = puppetTransforms(initial), end = puppetTransforms(aligned);
+    aligned.parts.forEach((p, i) => {
+      expect(end[i].x - p.pivotX).toBeCloseTo(start[i].x - initial.parts[i].pivotX);
+      expect(end[i].y - p.pivotY).toBeCloseTo(start[i].y - initial.parts[i].pivotY);
+      if (/Shin|Foot/.test(p.role)) expect(p.x).toBeCloseTo(0);
+    });
+    expect(validPuppet(aligned, new Set(aligned.parts.map(p => p.assetId!)))).toBe(true);
+  });
+  it("declines missing feet, bent reference poses and existing poses", () => {
+    const rig = traced();
+    expect(() => alignPictureLegs({ ...rig, parts: rig.parts.slice(1, -1) })).toThrow(/each side/);
+    rig.parts.find(p => p.role === "rightFoot")!.x += 80;
+    expect(() => alignPictureLegs(rig)).toThrow(/angled/);
+    rig.poses.push({ name: "My pose", id: "test", emotion: "calm", mouth: "auto", joints: {} });
+    expect(() => alignPictureLegs(rig)).toThrow(/fresh/);
   });
 });

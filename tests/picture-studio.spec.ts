@@ -162,7 +162,7 @@ test("corrects transparent masks with a keyboard and hands the parts to the exis
   expect(reused.assets).toEqual(first.assets);
 });
 
-test("traces a bendable picture arm and retains its elbow placement after saving", async ({ page }) => {
+test("traces a bendable picture arm and retains its elbow placement after saving", async ({ page }, info) => {
   test.setTimeout(100_000);
   await page.goto("./");
   const source = await page.evaluate(() => {
@@ -193,6 +193,21 @@ test("traces a bendable picture arm and retains its elbow placement after saving
     await button(dialog, "Preview transparent cutout").click();
     await button(dialog, "Keep this body part").click();
   }
+  await dialog.getByText("Check my picture joints").click();
+  const map = dialog.getByRole("img", { name: "Picture puppet with joints and connecting lines" });
+  await expect(map.locator("line")).toHaveCount(2);
+  const forearm = map.locator("[data-puppet-part=leftForearm]");
+  const initial = await forearm.getAttribute("transform");
+  await dialog.getByLabel("Test a joint").selectOption("leftArm");
+  await dialog.getByRole("slider", { name: "Test bend in degrees" }).press("End");
+  await expect(forearm).not.toHaveAttribute("transform", initial!);
+  await info.attach("Joint preview", { body: await map.screenshot(), contentType: "image/png" });
+  await button(dialog, "Straighten preview").click();
+  await expect(forearm).toHaveAttribute("transform", initial!);
+  await button(dialog, "Line up knees and ankles").click();
+  await expect(dialog.getByRole("alert")).toContainText("each side");
+  await button(dialog, "Trace next · Head").click();
+  await expect(dialog.getByRole("combobox", { name: "Prepare as a body part" })).toHaveValue("head");
   for (const role of ["leftShin", "leftFoot", "rightForearm", "rightShin", "rightFoot"])
     await expect(dialog.getByRole("combobox", { name: "Prepare as a body part" }).locator(`option[value="${role}"]`)).toBeAttached();
   await button(dialog, "Continue in Puppet Maker").click();

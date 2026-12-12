@@ -1,5 +1,7 @@
 import { CategoryDirections } from "./CategoryDirections";
-import { useRef, useState } from "react";
+import { PictureJointGuide } from "./PictureJointGuide";
+import { alignPictureLegs } from "../picture-joint-guide";
+import { useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { LITTLE_FIXERS_OPENING_ACTION } from "../little-fixers-opening-script";
 import type { Crop } from "../art-model";
@@ -23,7 +25,7 @@ const roleChoices: ReadonlyArray<[PartRole, string]> = [
   ["leftLeg", "Left leg"], ["rightLeg", "Right leg"], ["leftHand", "Left hand"], ["rightHand", "Right hand"],
   ["leftShin", "Left shin"], ["rightShin", "Right shin"],
   ["leftFoot", "Left foot"], ["rightFoot", "Right foot"],
-  ["eyes", "Eyes"], ["mouth", "Mouth"], ["artwork", "Whole character"],
+  ["hair", "Hair"], ["accessory", "Accessory"], ["eyes", "Eyes"], ["mouth", "Mouth"], ["artwork", "Whole character"],
 ];
 const percent = (value: number) => Math.round(value * 1000) / 10;
 
@@ -67,6 +69,13 @@ export function PictureStudio({ project, sceneIndex, onClose, onCreate, onPanel,
   const [name, setName] = useState("My picture character");
   const [role, setRole] = useState<PartRole>("torso");
   const [parts, setParts] = useState<PreparedPart[]>([]);
+  const [aligned, setAligned] = useState(false);
+  const tracing = useMemo(() => {
+    if (!parts.length) return;
+    const item = picturePuppet(name, parts);
+    if (aligned) return { ...item, character: { ...item.character, puppet: alignPictureLegs(item.character.puppet) } };
+    return item;
+  }, [parts, name, aligned]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -115,6 +124,7 @@ export function PictureStudio({ project, sceneIndex, onClose, onCreate, onPanel,
     setSource(asset);
     setFixers(example);
     setZoom(1);
+    setAligned(false);
     setParts([]);
     setCleanBackground(false);
     reset(example ? fixersPanels[0] : defaultPanel);
@@ -359,6 +369,7 @@ export function PictureStudio({ project, sceneIndex, onClose, onCreate, onPanel,
           <div className="animation-actions">
             <button className="button secondary" disabled={!cutout} onClick={() => {
               if (!cutout) return;
+              setAligned(false);
               setParts(items => [...items.filter(item => item.role !== role), { role, cutout }]);
               setMessage(`Prepared ${roleChoices.find(([id]) => id === role)?.[1]}.`);
               change({ masks: [], points: [] });
@@ -379,13 +390,31 @@ export function PictureStudio({ project, sceneIndex, onClose, onCreate, onPanel,
             {parts.map(item => <li key={item.role}>
               <img src={item.cutout.asset.dataUrl} alt="" />
               {roleChoices.find(([id]) => id === item.role)?.[1]}
-              <button className="button text small" onClick={() => setParts(parts.filter(other => other.role !== item.role))}>
+              <button className="button text small" onClick={() => { setAligned(false); setParts(parts.filter(other => other.role !== item.role)); }}>
                 Remove {roleChoices.find(([id]) => id === item.role)?.[1]}
               </button>
             </li>)}
           </ul>}
-          <button className="button primary" disabled={!parts.length}
-            onClick={() => void run(() => onPuppet(index, picturePuppet(name, parts)))}>
+          {tracing && <PictureJointGuide character={tracing.character} assets={tracing.assets} rig={tracing.character.puppet}
+            choices={roleChoices} aligned={aligned}
+            onChoose={id => {
+              if (cutout || masks.length || points.length) {
+                setError("Keep your current cutout or clear the outline before starting another piece.");
+                return;
+              }
+              setError(""); setRole(id); setSubtract(false); setChoosingBackground(false);
+              setMessage("Outline the " + roleChoices.find(([key]) => key === id)?.[1] + " and preview the cutout.");
+              document.querySelector<HTMLElement>(".picture-scroll")?.focus();
+            }}
+            onAlign={() => {
+              try {
+                if (!aligned) alignPictureLegs(tracing.character.puppet);
+                setAligned(!aligned); setError("");
+                setMessage(aligned ? "Original hinges restored." : "Leg hinges aligned. Check the bends before continuing.");
+              } catch (e) { setMessage(""); setError(e instanceof Error ? e.message : "Check your leg cutouts."); }
+            }} />}
+          <button className="button primary" disabled={!tracing}
+            onClick={() => { if (tracing) void run(() => onPuppet(index, tracing)); }}>
             Continue in Puppet Maker
           </button>
         </>}
