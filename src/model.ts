@@ -1,5 +1,5 @@
-import { validReviewedSteps } from "./guided-production";
-import type { ProductionStepId } from "./guided-production";
+import { validMilestones, validReviewedSteps } from "./guided-production";
+import type { ExtraReview, ProductionStepId } from "./guided-production";
 import { storyCardIssue } from "./story-card-model";
 import type { StoryCard } from "./story-card-model";
 import { shotIssue } from "./camera-shots";
@@ -177,6 +177,7 @@ export interface Outline {
 export interface Project extends Production {
   /** Creator-reviewed production steps; not an export readiness guarantee. */
   guidedReviewedSteps?: ProductionStepId[];
+  episodeMilestones?: ExtraReview[];
   scriptOptions?: ScriptOptions;
   creationSource?: CreationSource;
   pictureSourceId?: string;
@@ -304,6 +305,7 @@ export function validateProject(value: unknown): Project {
   const p = value;
   if (
     p.schemaVersion !== SCHEMA_VERSION ||
+    (p.episodeMilestones !== undefined && !validMilestones(p.episodeMilestones)) ||
     (p.guidedReviewedSteps !== undefined && !validReviewedSteps(p.guidedReviewedSteps)) ||
     (p.mediaVersion !== undefined && p.mediaVersion !== 1) ||
     (p.creationSource !== undefined &&
