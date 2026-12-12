@@ -6,7 +6,7 @@ import type { Interaction } from "./interaction-model";
 import { uid } from "./model";
 import type { Emotion, Project, Scene, SceneElement } from "./model";
 import { actionsForPuppet, presetAnimation } from "./presets";
-import { clamp, elementBase, roundTime } from "./timeline";
+import { clamp, elementAt, elementBase, roundTime } from "./timeline";
 import { canSeatWorkshopRig, isSeatFurniture, seatWorkshopAtFurniture } from "./workshop-seating-stage";
 
 const motions = {
@@ -212,6 +212,16 @@ export function directCharacter(project: Project, original: Scene, actorId: stri
         actor = { ...actor, x: placed.x, y: placed.y };
         scene = { ...scene, elements: scene.elements.map(e => e.id === seat.id ? { ...e, sceneryDepth: "behind" } : e) };
       }
+      // A close pair should wave away from the other face. Mirror the
+      // gesture on a symmetric workshop rig without flipping the character,
+      // disturbing their eye line or changing an existing animation.
+      const near = (side: number) => scene.elements.some(e => {
+        if (e.id === actorId || !interactionCharacter(e)) return false;
+        const other = elementAt(e, time, scene.duration, true);
+        const distance = (other.x - actor.x) * side * (actor.flip ? -1 : 1);
+        return distance > 0 && distance < 172 * actor.scale && Math.abs(other.y - actor.y) < 65;
+      });
+      const waveLeft = move === "wave" && rig?.costume === "workshop" && !seated && near(1) && !near(-1);
       const samples = presetAnimation(actor, scene.duration, action, time, length, rig).keyframes;
       for (const key of samples.filter(k => k.time >= time)) {
         const result = seated && move !== "stand" ? { ...seated, id: key.id, time: key.time,
@@ -219,6 +229,18 @@ export function directCharacter(project: Project, original: Scene, actorId: stri
         if (rig) {
           result.gesture = "none";
           result.mouth = "auto";
+          if (waveLeft && key.joints) {
+            for (const limb of ["Arm", "Forearm", "Hand"]) {
+              const left = rig.parts.find(p => p.role === "left" + limb);
+              const right = rig.parts.find(p => p.role === "right" + limb);
+              if (!left || !right) continue;
+              const a = key.joints[left.id], b = key.joints[right.id];
+              delete key.joints[left.id];
+              delete key.joints[right.id];
+              if (a) key.joints[right.id] = { ...a, angle: -a.angle, x: -a.x };
+              if (b) key.joints[left.id] = { ...b, angle: -b.angle, x: -b.x };
+            }
+          }
           if (result.joints && !["stand", "sit"].includes(move)) {
             for (const [id, joint] of Object.entries(key.joints ?? {})) {
               const base = seated?.joints?.[id]?.angle ?? 0;

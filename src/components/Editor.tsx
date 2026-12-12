@@ -1309,6 +1309,18 @@ export function Editor({
                     <option value="magical">Magical world</option>
                   </select>
                 </label>
+                {scene.background === "classroom" && <label>
+                  Workshop windows
+                  <select value={scene.sunroom ?? "original"}
+                    onChange={e => changeScene({ sunroom: e.target.value === "original" ? undefined :
+                      e.target.value as Scene["sunroom"] })}>
+                    <option value="original">Original classroom</option>
+                    <option value="day">Sunny reading room</option>
+                    <option value="rain">Rainy reading room</option>
+                    <option value="snow">Snowy reading room</option>
+                    <option value="night">Reading under the stars</option>
+                  </select>
+                </label>}
                 <label>
                   Camera view
                   <select

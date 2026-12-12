@@ -4,7 +4,7 @@ import type { AtmosphereId } from "./sound-cues";
 import { reconcileParticipation } from "./participation-model";
 import { reconcileFocusReferences } from "./focus-model";
 import { reconcileTransformReferences } from "./transform-motion";
-import { BACKGROUNDS, clone } from "./model";
+import { BACKGROUNDS, clone, SUNROOM_LIGHTS } from "./model";
 import type { Asset, Project, Scene, SceneElement } from "./model";
 import { SCENERY_DEPTHS, record } from "./art-model";
 import type { SceneryDepth } from "./art-model";
@@ -14,6 +14,7 @@ export interface LocationLayout {
   background: Scene["background"];
   camera: Scene["camera"];
   gentleDepth: boolean;
+  sunroom?: Scene["sunroom"];
   suggestedAtmosphere?: AtmosphereId;
   atmosphere?: "drift" | "sway" | "twinkle" | "parallax";
   elements: SceneElement[];
@@ -66,7 +67,7 @@ export function applyScenery(scene: Scene, layout: LocationLayout, copies: Scene
   for (const depth of SCENERY_DEPTHS)
     insertScenery(elements, copies.filter(element => !element.backdrop && element.sceneryDepth === depth), depth);
   return reconcileShotReferences(reconcileParticipation(reconcileFocusReferences(reconcileTransformReferences({
-    ...scene, elements, suggestedAtmosphere: layout.suggestedAtmosphere, background: layout.background, gentleDepth: layout.gentleDepth,
+    ...scene, elements, suggestedAtmosphere: layout.suggestedAtmosphere, background: layout.background, sunroom: layout.sunroom, gentleDepth: layout.gentleDepth,
     backgroundAnimation: scene.backgroundAnimation?.keyframes.length ? scene.backgroundAnimation :
       layout.atmosphere ? { style: layout.atmosphere, enabled: true, keyframes: [] } : undefined,
     cameraAnimation: scene.cameraAnimation?.followId &&
@@ -89,14 +90,14 @@ export function captureLocation(project: Project, scene: Scene): { location: Loc
   });
   const used = new Set(elements.map(element => element.assetId));
   return clone({
-    location: { description: "", background: scene.background, camera: scene.camera, gentleDepth: !!scene.gentleDepth,
+    location: { description: "", background: scene.background, ...(scene.sunroom ? { sunroom: scene.sunroom } : {}), camera: scene.camera, gentleDepth: !!scene.gentleDepth,
       suggestedAtmosphere: scene.suggestedAtmosphere,
       atmosphere: scene.backgroundAnimation?.enabled ? scene.backgroundAnimation.style : undefined, elements },
     assets: project.assets.filter(asset => used.has(asset.id)),
   });
 }
 
-const layoutFields = ["description", "background", "camera", "gentleDepth", "atmosphere", "suggestedAtmosphere", "elements"];
+const layoutFields = ["description", "sunroom", "background", "camera", "gentleDepth", "atmosphere", "suggestedAtmosphere", "elements"];
 const elementFields = ["id", "kind", "x", "y", "scale", "rotation", "flip", "flipY", "opacity", "width",
   "height", "crop", "name", "assetId", "prop", "propAppearance", "backdrop", "characterId", "emotion", "motion", "sceneryDepth"];
 
@@ -105,6 +106,7 @@ export function validLocation(value: unknown): value is LocationLayout {
     typeof value.description === "string" && value.description.length <= 500 &&
     BACKGROUNDS.includes(value.background as Scene["background"]) &&
     (value.camera === "wide" || value.camera === "close") &&
+    (value.sunroom === undefined || SUNROOM_LIGHTS.some(light => light === value.sunroom)) &&
     typeof value.gentleDepth === "boolean" &&
     (value.suggestedAtmosphere === undefined || isAtmosphere(value.suggestedAtmosphere)) &&
     (value.atmosphere === undefined || ["drift", "sway", "twinkle", "parallax"].includes(String(value.atmosphere))) &&

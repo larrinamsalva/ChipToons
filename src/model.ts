@@ -133,6 +133,9 @@ export interface SceneElement {
   voiceMouth?: VoiceMouthTrack[];
 }
 export interface SceneGroundPoint { x: number; y: number }
+export const SUNROOM_LIGHTS = ["day", "rain", "snow", "night"] as const;
+export type SunroomLight = typeof SUNROOM_LIGHTS[number];
+
 export interface Scene {
   /** Creator-marked review, not automatic quality or export certification. */
   creatorReviewed?: boolean;
@@ -157,6 +160,7 @@ export interface Scene {
   cameraShots?: CameraShot[];
   backgroundAnimation?: BackgroundAnimation;
   gentleDepth?: boolean;
+  sunroom?: SunroomLight;
   /** Creator-set flat Stage reference, sampled from a planted foot. Editor guide only. */
   footGroundY?: number;
   /** One or two creator-set sole positions; two define a bounded linear guide. */
@@ -417,6 +421,7 @@ export function validateProject(value: unknown): Project {
       !bounded(s.duration, 2, 120) ||
       !oneOf(s.background, BACKGROUNDS) ||
       !oneOf(s.camera, ["wide", "close"]) ||
+      (s.sunroom !== undefined && !SUNROOM_LIGHTS.includes(s.sunroom as SunroomLight)) ||
       (s.gentleDepth !== undefined && typeof s.gentleDepth !== "boolean") ||
       (s.footGroundY !== undefined && !bounded(s.footGroundY, 0, 450)) ||
       (s.footGroundPoints !== undefined && !validFootGroundPoints(s.footGroundPoints, s.footGroundY)) ||
