@@ -1,0 +1,45 @@
+<fieldset id="production"><legend>4. Movie production</legend>
+<label for="quality">Movie quality</label><select id="quality"><option value="720p">720p HD</option><option value="1080p">1080p Full HD</option></select>
+<div class="controls"><button id="render">Render My Cartoon</button><button id="check-tools">Check rendering tools</button></div>
+<progress id="render-progress" max="100" value="0"></progress><p id="render-status" role="status">Checking local rendering tools…</p>
+<div id="finished" hidden><h2>Finished movie</h2><p id="movie-title"></p><video id="finished-video" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#080711"></video>
+<div class="controls"><a id="save-movie" download>Save MP4</a><a id="save-thumb" download>Save thumbnail</a><a id="save-report" download>Verification report</a></div></div>
+<p>Movies and project copies remain in the local movies folder. Keep the launcher window open during rendering. The preview uses text captions; the finished movie includes synthesized voices and music.</p>
+<style>#finished[hidden]{display:none}#finished a{display:inline-block;padding:12px 16px;background:#f7d76b;color:#27203b;border-radius:10px;font-weight:700;text-decoration:none}</style></fieldset>
+<!--STUDIO_SCRIPT-->
+<script>
+(()=>{
+ const secret='__LOCAL_TOKEN__',get=id=>document.getElementById(id);
+ let busy=false,ready=false,shown=null,checkSequence=0;
+ async function api(path,options){const response=await fetch(path,options);const data=await response.json();if(!response.ok)throw Error(data.error||'Request failed');return data;}
+ function sync(){get('render').disabled=busy||!ready;get('quality').disabled=busy;}
+ function display(job){
+  if(!job)return;
+  busy=job.state==='rendering';get('render-progress').value=job.progress;
+  get('render-status').textContent=job.message;
+  if(job.state==='complete'&&shown!==job.id){
+   shown=job.id;const base='/api/output/'+job.id+'/';
+   get('movie-title').textContent=job.title+' — '+job.quality;
+   get('finished-video').src=base+'movie';get('finished-video').poster=base+'thumbnail';
+   get('save-movie').href=base+'movie?download=1';get('save-thumb').href=base+'thumbnail?download=1';get('save-report').href=base+'report?download=1';
+   get('finished').hidden=false;
+  }
+  sync();
+ }
+ async function check(){
+  const seq=++checkSequence;
+  get('check-tools').disabled=true;
+  try{const result=await api('/api/tools');if(seq!==checkSequence)return;ready=!result.missing.length;if(!busy)get('render-status').textContent=ready?'Ready to render.':'Missing tools: '+result.missing.join(', ')+'. See START-HERE.txt.';}
+  catch(e){ready=false;if(!busy)get('render-status').textContent='Could not check tools: '+e.message;}
+  finally{get('check-tools').disabled=false;sync();}
+ }
+ async function poll(){try{const result=await api('/api/status');display(result.job);}catch(e){if(busy)get('render-status').textContent='Studio connection interrupted. Keep launcher open.';}finally{setTimeout(poll,busy?500:1500);}}
+ get('render').onclick=async()=>{
+  if(busy||!ready)return;
+  pause();busy=true;sync();get('render-progress').value=0;get('render-status').textContent='Starting local render…';
+  try{const data=await api('/api/render',{method:'POST',headers:{'Content-Type':'application/json','X-Chiptoons-Token':secret},body:JSON.stringify({project:validate(project),quality:get('quality').value})});display(data.job);}
+  catch(e){busy=false;get('render-status').textContent=e.message;sync();}
+ };
+ get('check-tools').onclick=check;sync();check();poll();
+})();
+</script>
