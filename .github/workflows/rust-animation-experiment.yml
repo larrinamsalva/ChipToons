@@ -32,7 +32,7 @@ jobs:
       - name: Install offline speech synthesizer
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends espeak-ng
+          sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg
       - name: Generate voices, music and effects
         run: python3 experiments/rust-animation-core/build_sound.py rust-preview/pip-pop-cartoon.html rust-preview/pip-pop-sound.html
       - uses: actions/setup-node@v4
@@ -50,6 +50,14 @@ jobs:
         run: node experiments/rust-animation-core/story.test.mjs
       - name: Test audio synchronization and mixer
         run: node experiments/rust-animation-core/sound.test.mjs
+      - name: Render full cartoon at 1080p and 720p
+        run: node experiments/rust-animation-core/render_movie.mjs
+      - name: Independently decode and verify both movies
+        run: python3 experiments/rust-animation-core/verify_movie.py
+      - name: Package and test movie viewer
+        run: |
+          cp experiments/rust-animation-core/movie.html rust-preview/movie.html
+          node experiments/rust-animation-core/movie.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: chiptoons-rust-preview
