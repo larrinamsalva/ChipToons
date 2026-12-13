@@ -21,27 +21,23 @@ try{
  await page.goto(url);
  await page.waitForFunction(()=>!document.getElementById('render').disabled,{},{timeout:30000});
  const loc=id=>page.locator('#'+id);
- await loc('title').fill('Studio integration test');
- await loc('name-a').fill('Blue');
- await loc('color-a').fill('#2299ee');
- await loc('background').selectOption('forest');
- await loc('action').selectOption('party');
- await loc('duration').fill('2');await loc('duration').press('Tab');
- await loc('line-a').fill('Hi!');
- await loc('line-b').fill('Yay!');
- await loc('remove').click(); // remove first scene? Keep first by deleting others explicitly below.
- // Restore a valid single scene through the real import control.
  const project={version:1,title:'Studio integration test',characters:[{name:'Blue',color:'#2299ee'},{name:'Gold',color:'#ffb000'}],scenes:[{title:'Dance',background:'forest',action:'party',duration:2,camera:'wide',a:'Hi!',b:'Yay!'}]};
  await loc('load').setInputFiles({name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
  await page.waitForFunction(()=>document.getElementById('notice').textContent==='Project opened.');
+ await loc('title').fill('Studio integration test edited');
+ project.title='Studio integration test edited';
+ await loc('color-a').fill('#2299ff');project.characters[0].color='#2299ff';
+ await loc('line-a').fill('Hello!');project.scenes[0].a='Hello!';
  await loc('render').click();
- await page.waitForFunction(()=>document.getElementById('render').disabled);
+ await page.waitForFunction(async()=>{const result=await (await fetch('/api/status')).json();return result.job?.state==='rendering';});
+ 
  const active=await (await fetch(url+'/api/status')).json();assert.equal(active.job.state,'rendering');jobId=active.job.id;
  await page.waitForFunction(()=>!document.getElementById('finished').hidden,{},{timeout:120000});
- assert.equal(await loc('render-progress').getAttribute('value'),'100');
+ assert.equal(await loc('render-progress').evaluate(e=>e.value),100);
  const state=await (await fetch(url+'/api/status')).json();assert.equal(state.job.state,'complete');
  const base=url+'/api/output/'+jobId+'/';
  const report=await (await fetch(base+'report')).json();assert.equal(report.decoded_frames,48);assert.equal(report.title,project.title);
+ const renderedProject=JSON.parse(await readFile(join(root,'movies',jobId,'output','project.json'),'utf8'));assert.deepEqual(renderedProject,project);
  const partial=await fetch(base+'movie',{headers:{Range:'bytes=0-31'}});assert.equal(partial.status,206);assert.equal((await partial.arrayBuffer()).byteLength,32);
  const [download]=await Promise.all([page.waitForEvent('download'),loc('save-movie').click()]);
  assert.equal(download.suggestedFilename(),'cartoon-720p.mp4');
@@ -58,7 +54,6 @@ try{
  console.log('Local studio: verified real UI-triggered render, output range requests, byte-identical download, reload, mobile layout and origin restrictions.');
 }finally{
  if(browser)await browser.close();
- child.kill();
- await new Promise(r=>child.once('close',r));
+ if(child.exitCode===null&&child.signalCode===null){const closed=new Promise(r=>child.once('close',r));child.kill();await closed;}
  if(jobId)await rm(join(root,'movies',jobId),{recursive:true,force:true});
 }
