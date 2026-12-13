@@ -38,3 +38,11 @@ cargo run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml -- 
 python experiments/rust-animation-core/build_duo.py rust-preview/duo.csv rust-preview/robot-buddies.html
 ```
 Open robot-buddies.html. The earlier previews are retained. Automated tests cover foot contact, response timing, spacing, expressions, playback and both viewport sizes. No production application, data, or deployment changes.
+
+## Experiment 5 — Pip & Pop: A little adventure
+A 12-second, three-scene preset storyboard with Rust-generated camera tracking, zoom, dialogue cues and fade transitions. Scene buttons jump past the first eight fade frames for a visible preview. Restart returns to frame zero; playback runs across all scenes. The browser draws the existing two-actor rig.
+```sh
+cargo run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml -- --story > rust-preview/story.csv
+python experiments/rust-animation-core/build_story.py rust-preview/duo.csv rust-preview/story.csv rust-preview/pip-pop-cartoon.html
+```
+Generate duo.csv as in Experiment 4 first. Open pip-pop-cartoon.html. The existing previews remain available. This is a preset story player with text dialogue, not yet an editable storyboard, audio or video exporter.
