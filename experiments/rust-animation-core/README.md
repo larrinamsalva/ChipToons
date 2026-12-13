@@ -30,3 +30,11 @@ cargo run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml -- 
 python experiments/rust-animation-core/build_rig.py rust-preview/poses.csv rust-preview/robot-actions.html
 ```
 For Windows PowerShell 5.1 use Set-Content -Encoding ascii as above. Open robot-actions.html; choose a clip, play, pause, restart or scrub. Rust supplies joint angles, body lift, position, tilt, eye openness and smile. This is a simple 2D hinge rig, not foot-locked walking or a general-purpose animation engine. The old preview remains available in the same artifact. No production data or application changes.
+
+## Experiment 4 — Pip and Pop
+Four-second two-character scenes: wave and reply, walk together, celebrate, and happy/surprised/worried faces. Walking plants each stance foot in world coordinates and lifts the swing foot. This is a simple 2D leg path, not anatomical inverse kinematics or a spin animation.
+```sh
+cargo run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml -- --duo > rust-preview/duo.csv
+python experiments/rust-animation-core/build_duo.py rust-preview/duo.csv rust-preview/robot-buddies.html
+```
+Open robot-buddies.html. The earlier previews are retained. Automated tests cover foot contact, response timing, spacing, expressions, playback and both viewport sizes. No production application, data, or deployment changes.
