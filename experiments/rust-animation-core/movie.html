@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChipToons Rust — Movie Studio</title>
+<style>
+*{box-sizing:border-box}body{background:#15132a;color:#f7f5ff;margin:0;font:16px system-ui,sans-serif}main{max-width:880px;margin:auto;padding:24px}h1{font-size:clamp(24px,5vw,36px)}p{line-height:1.5;color:#ddd6f0}video{width:100%;background:#080711;border-radius:14px}button,a{display:inline-block;font:inherit;font-weight:700;padding:12px 16px;border:0;border-radius:10px;background:#f7d76b;color:#27203b;text-decoration:none;cursor:pointer}button[aria-pressed=true]{outline:3px solid #b9aaff;outline-offset:2px}.controls{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.tag{color:#a8ebce;font-weight:700;letter-spacing:.09em;font-size:13px}a:focus-visible,button:focus-visible{outline:3px solid white;outline-offset:4px}
+</style>
+<main>
+<div class="tag">CHIPTOONS • RUST EXPERIMENT 07</div>
+<h1>Pip &amp; Pop: Our first movie!</h1>
+<p>12 seconds • 24 fps • three scenes • voices, music and sound effects. Choose a rendered resolution and press Play.</p>
+<video id="movie" controls playsinline preload="metadata" poster="pip-pop-thumbnail.png" src="pip-pop-720p.mp4"></video>
+<div class="controls" aria-label="Movie quality"><button id="hd" aria-pressed="true">720p HD</button><button id="full" aria-pressed="false">1080p Full HD</button></div>
+<p id="status" role="status">720p selected.</p>
+<div class="controls"><a href="pip-pop-720p.mp4" download>Save 720p movie</a><a href="pip-pop-1080p.mp4" download>Save 1080p movie</a><a href="pip-pop-thumbnail.png" download>Save thumbnail</a><a href="movie-verification.json" download>Verification report</a></div>
+<p>Both movies are pre-rendered with the original default audio mix. The renderer generates every animation frame and encodes MP4 using FFmpeg. This is a movie viewer, not yet a custom render editor. Keep all extracted files in the same folder.</p>
+</main>
+<script>
+const movie=document.getElementById('movie'), status=document.getElementById('status');
+function select(label){
+ const time=movie.currentTime||0;
+ movie.pause();movie.src='pip-pop-'+label+'.mp4';movie.load();
+ movie.addEventListener('loadedmetadata',()=>{movie.currentTime=Math.min(time,movie.duration);},{once:true});
+ document.getElementById('hd').setAttribute('aria-pressed',String(label==='720p'));
+ document.getElementById('full').setAttribute('aria-pressed',String(label==='1080p'));
+ status.textContent=label+' selected. Press Play.';
+}
+document.getElementById('hd').addEventListener('click',()=>select('720p'));
+document.getElementById('full').addEventListener('click',()=>select('1080p'));
+movie.addEventListener('error',()=>{status.textContent='Unable to play this file. Check the ZIP was extracted, or open the MP4 directly.';});
+</script>
+</html>
