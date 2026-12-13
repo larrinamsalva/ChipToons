@@ -66,3 +66,10 @@ The renderer captures each of the 288 Rust-driven animation frames at 1920x1080 
 
 ### Offline download correction
 The first Phase 7 run encoded and independently decoded both movies, but Chromium did not emit a download event for the original file:// Save link. Run `python experiments/rust-animation-core/package_movie.py` after verification to generate the viewer with embedded Blob downloads. The new browser test requires actual downloads of both MP4s, the thumbnail and the report, and compares their SHA-256 hashes to the originals. Playback still uses the adjacent MP4 files. This duplicates movie bytes in the HTML and is intended only for this short demo, not long episodes.
+
+## Experiment 8 — editable cartoon storyboard
+Generate the Phase 5 preview, then run:
+```sh
+python experiments/rust-animation-core/build_editor.py rust-preview/pip-pop-cartoon.html rust-preview/cartoon-editor.html
+```
+Open cartoon-editor.html. Customize two robot names and body colors, choose among three backgrounds and three Rust motion clips, set each scene to 2–8 seconds, choose camera mode, and write dialogue captions. Add, remove and reorder up to eight scenes. Preview and scrub the full story. Save a JSON project locally and reopen it with the file picker; invalid projects are rejected without replacing existing edits. Save before closing or resetting the page. Scene timing resamples existing Rust clips rather than generating new skeletal motion. The editor uses text captions only; custom audio and video export remain future work. Earlier sound and MP4 previews are preserved.
