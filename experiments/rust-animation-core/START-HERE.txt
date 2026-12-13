@@ -1,0 +1,14 @@
+CHIPTOONS CUSTOM MOVIE RENDERER — EXPERIMENT 09
+
+The sample movie was rendered in GitHub Actions. Open custom-sample-720p/cartoon-720p.mp4 in the parent folder to watch it.
+
+To render your own saved project locally on Windows:
+1. Install Node.js, Python 3, FFmpeg (including ffprobe), and eSpeak NG. Make sure their commands are on PATH. Use their official sources; no paid services required.
+2. Open Command Prompt in this custom-renderer folder. Run npm install, then npx playwright install chromium. This downloads the pinned Playwright dependency and browser once.
+3. Open cartoon-editor.html, edit a cartoon, and save its project JSON.
+4. Drag the saved JSON file onto Render My Cartoon.cmd. Choose 720p or 1080p.
+5. The launcher creates a new output folder and opens it only after verification passes.
+
+Manual command (from this folder): node custom_render.mjs "C:\path\project.json" "new-output-folder" 720p
+The output folder must not already exist. The source JSON is never modified.
+The renderer uses the two synthetic eSpeak voice pitches and a generated soundtrack. Each line must fit half its scene; long dialogue is time-compressed and may sound rushed. Mouth opening is amplitude-based. The movie is rendered locally after setup, no data is sent to GitHub. No custom character meshes or natural voices yet.
