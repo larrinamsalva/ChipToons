@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChipToons • Rust Animation Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#15132a;color:#f7f5ff;font:16px system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px}h1{font-size:clamp(24px,5vw,36px);margin:8px 0}p{line-height:1.5;color:#d5cfea}svg{width:100%;display:block;border-radius:18px;background:#bdeaff}button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 18px;background:#f7d76b;color:#27203b;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:4px}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}input{width:100%;accent-color:#f7d76b}output{display:block;margin-top:10px;font-variant-numeric:tabular-nums}.tag{color:#a8ebce;font-weight:700;font-size:13px;letter-spacing:.12em}
+</style>
+<main>
+<div class="tag">CHIPTOONS • RUST EXPERIMENT 03</div>
+<h1>Make our little robot dance!</h1>
+<p>Pick Walk, Jump or Dance. Rust calculates the position, joint angles, blinking and expression for each frame.</p>
+<svg viewBox="0 0 360 200" role="img" aria-label="A cheerful cartoon robot moving along a path">
+<rect width="360" height="200" fill="#bdeaff"/>
+<circle cx="302" cy="35" r="22" fill="#ffe08b"/>
+<path d="M0 126 Q70 66 143 126 T360 126 V200 H0Z" fill="#90cf9d"/>
+<rect y="146" width="360" height="54" fill="#72b991"/>
+<path d="M0 163 H360" stroke="#e4f4b3" stroke-width="25"/>
+<g id="character" transform="translate(66 138)">
+<ellipse cx="0" cy="13" rx="24" ry="5" fill="#547f70" opacity=".55"/>
+<g id="body"><g id="left-leg"><path d="M-12 -12 V10 H-22" stroke="#30325b" stroke-width="7" stroke-linecap="round" fill="none"/></g><g id="right-leg"><path d="M12 -12 V10 H22" stroke="#30325b" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+<rect x="-21" y="-42" width="42" height="36" rx="11" fill="#8573db" stroke="#30325b" stroke-width="2"/>
+<g id="left-arm"><path d="M-20 -31 L-32 -18" stroke="#30325b" stroke-width="7" stroke-linecap="round"/></g><g id="right-arm"><path d="M20 -31 L32 -18" stroke="#30325b" stroke-width="7" stroke-linecap="round"/></g>
+<rect x="-27" y="-77" width="54" height="39" rx="12" fill="#fff1bc" stroke="#30325b" stroke-width="2"/>
+<path d="M0 -77 V-87" stroke="#30325b" stroke-width="3"/><circle cy="-88" r="5" fill="#fb8c83"/>
+<g id="eyes"><circle cx="-10" cy="-61" r="4" fill="#30325b"/><circle cx="10" cy="-61" r="4" fill="#30325b"/></g>
+<path id="mouth" d="M-8 -51 Q0 -44 8 -51" stroke="#30325b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M-6 -28 H6" stroke="#fff1bc" stroke-width="5" stroke-linecap="round"/>
+</g></g></svg>
+<label for="action">Choose an action</label> <select id="action" style="font:inherit;padding:10px;border-radius:8px"><option value="walk">Walk</option><option value="jump">Jump</option><option value="dance">Dance</option></select>
+<div class="controls"><button id="play">Play</button><button id="restart">Restart</button><button id="back">Previous frame</button><button id="next">Next frame</button></div>
+<label for="scrub">Animation timeline</label><input id="scrub" type="range" min="0" max="48" value="0" step="1">
+<output id="status" for="scrub"></output>
+<p>Prototype: two seconds per action. Simple hinged limbs, not foot-locked skeletal animation. No audio or video export yet. Works offline after the HTML is generated.</p>
+</main>
+<script>
+'use strict';
+const clips = __RUST_POSES__;
+let frames = clips.walk;
+const fps=24, last=48;
+const el=id=>document.getElementById(id);
+let index=0, playing=false, request=0, start=0, origin=0;
+function show(i){
+ index=Math.max(0,Math.min(last,i));
+ const f=frames[index];
+ el('character').setAttribute('transform','translate('+(66+f.x)+' 138)');
+ el('body').setAttribute('transform','translate(0 '+(-f.lift)+') rotate('+f.tilt+' 0 -20)');
+ for(const [id,angle,x,y] of [['left-arm',f.left_arm,-20,-31],['right-arm',f.right_arm,20,-31],['left-leg',f.left_leg,-12,-12],['right-leg',f.right_leg,12,-12]]){
+   el(id).setAttribute('transform','rotate('+angle+' '+x+' '+y+')');
+ }
+ el('eyes').setAttribute('transform','translate(0 -61) scale(1 '+f.eyes+') translate(0 61)');
+ el('mouth').setAttribute('transform','translate(0 -51) scale(1 '+f.smile+') translate(0 51)');
+ el('scrub').value=String(index);
+ el('status').textContent='Frame '+index+' / '+last+' • '+f.time.toFixed(3)+' s • Rust X: '+f.x.toFixed(3);
+}
+function pause(){playing=false;cancelAnimationFrame(request);el('play').textContent='Play';}
+function tick(now){
+ if(!playing)return;
+ show(origin+Math.floor((now-start)*fps/1000));
+ if(index===last){pause();return;}
+ request=requestAnimationFrame(tick);
+}
+function play(){
+ if(playing){pause();return;}
+ if(index===last)show(0);
+ origin=index;start=performance.now();playing=true;el('play').textContent='Pause';
+ request=requestAnimationFrame(tick);
+}
+el('play').addEventListener('click',play);
+el('restart').addEventListener('click',()=>{pause();show(0);});
+el('back').addEventListener('click',()=>{pause();show(index-1);});
+el('next').addEventListener('click',()=>{pause();show(index+1);});
+el('scrub').addEventListener('input',e=>{pause();show(Number(e.target.value));});
+el('action').addEventListener('change',e=>{pause();frames=clips[e.target.value];show(0);});
+show(0);
+</script>
+</html>
