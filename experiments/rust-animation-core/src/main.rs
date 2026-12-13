@@ -35,8 +35,13 @@ fn frame_time(index: u64, fps: u32) -> Result<f64, &'static str> {
 }
 
 mod pose;
+mod duo;
 
 fn main() -> Result<(), &'static str> {
+    if std::env::args().nth(1).as_deref() == Some("--duo") {
+        duo::print_duo();
+        return Ok(());
+    }
     if std::env::args().nth(1).as_deref() == Some("--poses") {
         pose::print_poses();
         return Ok(());
