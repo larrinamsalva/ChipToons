@@ -62,6 +62,17 @@ jobs:
         run: |
           python3 experiments/rust-animation-core/build_editor.py rust-preview/pip-pop-cartoon.html rust-preview/cartoon-editor.html
           node experiments/rust-animation-core/editor.test.mjs
+      - name: Render and verify a custom saved project at both resolutions
+        run: |
+          node experiments/rust-animation-core/custom_render.mjs experiments/rust-animation-core/custom-sample.json rust-preview/custom-sample-720p 720p rust-preview/cartoon-editor.html
+          node experiments/rust-animation-core/custom_render.mjs experiments/rust-animation-core/custom-sample.json rust-preview/custom-sample-1080p 1080p rust-preview/cartoon-editor.html
+      - name: Package local custom movie renderer
+        run: |
+          mkdir rust-preview/custom-renderer
+          cp experiments/rust-animation-core/{custom_render.mjs,custom_audio.py,build_sound.py,verify_custom.py,custom-sample.json,START-HERE.txt} rust-preview/custom-renderer/
+          cp "experiments/rust-animation-core/Render My Cartoon.cmd" rust-preview/custom-renderer/
+          cp experiments/rust-animation-core/custom-renderer-package.json rust-preview/custom-renderer/package.json
+          cp rust-preview/cartoon-editor.html rust-preview/custom-renderer/
       - uses: actions/upload-artifact@v4
         with:
           name: chiptoons-rust-preview
