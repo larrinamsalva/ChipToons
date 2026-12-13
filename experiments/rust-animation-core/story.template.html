@@ -53,7 +53,7 @@ const clips=data.clips, shots=data.shots, names=['Meet at the park','Explore the
 const cues=['','Pip: Hello, Pop!','Pop: Let’s go exploring!','Pip: Look at all the trees!','Pop: Adventures are better together.','Pip: We did it!','Pop: Hooray for friendship!'];
 const fps=24,last=288;
 const el=id=>document.getElementById(id);
-let index=0,playing=false,request=0,start=0,origin=0;
+let index=0,playing=false,request=0,start=0,origin=0,started=false;
 function draw(prefix,f){
  const node=id=>el(prefix+'-'+id);
  node('character').setAttribute('transform','translate('+f.x+' 138)');
@@ -92,16 +92,17 @@ function tick(now){
 }
 function play(){
  if(playing){pause();return;}
- if(index===last)show(0);
+ if(index===last || !started)show(0);
+ started=true;
  origin=index;start=performance.now();playing=true;el('play').textContent='Pause';
  request=requestAnimationFrame(tick);
 }
 el('play').addEventListener('click',play);
-el('restart').addEventListener('click',()=>{pause();show(0);});
-el('back').addEventListener('click',()=>{pause();show(index-1);});
-el('next').addEventListener('click',()=>{pause();show(index+1);});
-el('scrub').addEventListener('input',e=>{pause();show(Number(e.target.value));});
-document.querySelectorAll('.scene').forEach(button=>button.addEventListener('click',()=>{pause();show(Number(button.dataset.scene)*96+8);}));
+el('restart').addEventListener('click',()=>{pause();started=true;show(0);});
+el('back').addEventListener('click',()=>{pause();started=true;show(index-1);});
+el('next').addEventListener('click',()=>{pause();started=true;show(index+1);});
+el('scrub').addEventListener('input',e=>{pause();started=true;show(Number(e.target.value));});
+document.querySelectorAll('.scene').forEach(button=>button.addEventListener('click',()=>{pause();started=true;show(Number(button.dataset.scene)*96+8);}));
 el('camera-mode').addEventListener('change',()=>show(index));
 show(8);
 </script>
