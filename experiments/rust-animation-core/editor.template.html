@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChipToons • Rust Animation Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#15132a;color:#f7f5ff;font:16px system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px}h1{font-size:clamp(24px,5vw,36px);margin:8px 0}p{line-height:1.5;color:#d5cfea}svg{width:100%;display:block;border-radius:18px;background:#bdeaff}button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 18px;background:#f7d76b;color:#27203b;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:4px}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}input{width:100%;accent-color:#f7d76b}output{display:block;margin-top:10px;font-variant-numeric:tabular-nums}.tag{color:#a8ebce;font-weight:700;font-size:13px;letter-spacing:.12em}
+fieldset{min-width:0;border:1px solid #8076a5;border-radius:12px;margin:16px 0;padding:14px}label{display:block;margin:8px 0 4px}input:not([type=range]),select,textarea{font:inherit;width:100%;padding:9px;border-radius:8px;border:1px solid #8076a5;background:#282340;color:white}input[type=color]{height:44px}textarea{resize:vertical}button[aria-pressed=true]{outline:3px solid #a8ebce;outline-offset:2px}button:disabled{opacity:.45;cursor:default}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}progress{width:100%} @media(max-width:430px){main{padding:12px}.pair{grid-template-columns:1fr}} </style>
+<main>
+<div class="tag">CHIPTOONS • RUST EXPERIMENT 08</div>
+<h1>Build Your Own Cartoon</h1>
+<p>Make a story with two customizable robots. Edit the scenes, preview the timeline, and save a project file.</p>
+<svg viewBox="0 -8 360 208" role="img" aria-label="Cartoon stage with Pip and Pop">
+<rect y="-8" width="360" height="208" fill="#bdeaff"/><g id="camera"><g id="park">
+<circle cx="302" cy="35" r="22" fill="#ffe08b"/>
+<path d="M0 126 Q70 66 143 126 T360 126 V200 H0Z" fill="#90cf9d"/>
+<rect y="146" width="360" height="54" fill="#72b991"/>
+<path d="M0 163 H360" stroke="#e4f4b3" stroke-width="25"/>
+</g><g id="forest" style="display:none"><rect x="-180" y="-100" width="720" height="400" fill="#b9e3db"/><path d="M-180 147H540V300H-180Z" fill="#77b88b"/><path d="M-180 163H540" stroke="#e4d6a4" stroke-width="27"/><g fill="#31876a" stroke="#286b54" stroke-width="2"><path d="M25 132L63 25L101 132Z"/><path d="M115 132L150 10L185 132Z"/><path d="M235 132L270 22L305 132Z"/><path d="M320 132L354 5L388 132Z"/></g></g><g id="party" style="display:none"><rect x="-180" y="-100" width="720" height="400" fill="#d9c9ff"/><rect x="-180" y="145" width="720" height="155" fill="#9a82d9"/><path d="M-10 18Q180 65 370 18" fill="none" stroke="#514180" stroke-width="2"/><path d="M40 29l18 3l-12 18Z M106 40l18 1l-9 19Z M190 44l18-1l-9 19Z M270 36l18-4l-6 19Z" fill="#ffce67"/><circle cx="40" cy="75" r="15" fill="#fa8d9c"/><circle cx="320" cy="73" r="15" fill="#78d7b5"/></g><g id="a-character" transform="translate(66 138)">
+<ellipse cx="0" cy="13" rx="24" ry="5" fill="#547f70" opacity=".55"/>
+<g id="a-body"><g id="a-left-leg"><path class="foot" d="M-12 -12 V10 H-22" stroke="#30325b" stroke-width="7" stroke-linecap="round" fill="none"/></g><g id="a-right-leg"><path class="foot" d="M12 -12 V10 H22" stroke="#30325b" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+<rect x="-21" y="-42" width="42" height="36" rx="11" id="a-color" fill="#8573db" stroke="#30325b" stroke-width="2"/>
+<g id="a-left-arm"><path d="M-20 -31 L-32 -18" stroke="#30325b" stroke-width="7" stroke-linecap="round"/></g><g id="a-right-arm"><path d="M20 -31 L32 -18" stroke="#30325b" stroke-width="7" stroke-linecap="round"/></g>
+<rect x="-27" y="-77" width="54" height="39" rx="12" fill="#fff1bc" stroke="#30325b" stroke-width="2"/>
+<path d="M0 -77 V-87" stroke="#30325b" stroke-width="3"/><circle cy="-88" r="5" fill="#fb8c83"/>
+<g id="a-eyes"><circle cx="-10" cy="-61" r="4" fill="#30325b"/><circle cx="10" cy="-61" r="4" fill="#30325b"/></g>
+<path id="a-mouth" d="M-8 -51 Q0 -44 8 -51" stroke="#30325b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M-6 -28 H6" stroke="#fff1bc" stroke-width="5" stroke-linecap="round"/>
+</g></g><g id="b-character" transform="translate(66 138)">
+<ellipse cx="0" cy="13" rx="24" ry="5" fill="#547f70" opacity=".55"/>
+<g id="b-body"><g id="b-left-leg"><path class="foot" d="M-12 -12 V10 H-22" stroke="#30325b" stroke-width="7" stroke-linecap="round" fill="none"/></g><g id="b-right-leg"><path class="foot" d="M12 -12 V10 H22" stroke="#30325b" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+<rect x="-21" y="-42" width="42" height="36" rx="11" id="b-color" fill="#e58c71" stroke="#30325b" stroke-width="2"/>
+<g id="b-left-arm"><path d="M-20 -31 L-32 -18" stroke="#30325b" stroke-width="7" stroke-linecap="round"/></g><g id="b-right-arm"><path d="M20 -31 L32 -18" stroke="#30325b" stroke-width="7" stroke-linecap="round"/></g>
+<rect x="-27" y="-77" width="54" height="39" rx="12" fill="#d8fff1" stroke="#30325b" stroke-width="2"/>
+<path d="M0 -77 V-87" stroke="#30325b" stroke-width="3"/><circle cy="-88" r="5" fill="#fb8c83"/>
+<g id="b-eyes"><circle cx="-10" cy="-61" r="4" fill="#30325b"/><circle cx="10" cy="-61" r="4" fill="#30325b"/></g>
+<path id="b-mouth" d="M-8 -51 Q0 -44 8 -51" stroke="#30325b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M-6 -28 H6" stroke="#fff1bc" stroke-width="5" stroke-linecap="round"/>
+</g></g></g>
+<g id="bubble" aria-hidden="true"><rect x="30" y="3" width="300" height="36" rx="10" fill="#fffdf3" stroke="#30325b" stroke-width="1.5"/><text id="speech" x="180" y="25" font-size="13" font-weight="700" text-anchor="middle" fill="#30325b"></text></g>
+<rect id="fade" x="0" y="-8" width="360" height="208" fill="#15132a" opacity="0" pointer-events="none"/></svg>
+<div class="controls"><button id="play">Play Entire Cartoon</button><button id="restart">Restart</button></div>
+<label for="scrub">Story timeline</label><input id="scrub" type="range" min="0" max="288" value="0"><output id="status"></output><p id="caption"></p>
+<fieldset><legend>1. Cartoon and characters</legend>
+<label for="title">Cartoon title</label><input id="title" maxlength="60">
+<div class="pair"><div><label for="name-a">First character name</label><input id="name-a" maxlength="18"><label for="color-a">First robot color</label><input id="color-a" type="color"></div>
+<div><label for="name-b">Second character name</label><input id="name-b" maxlength="18"><label for="color-b">Second robot color</label><input id="color-b" type="color"></div></div></fieldset>
+<fieldset><legend>2. Storyboard</legend><div id="scene-list" class="controls"></div>
+<div class="controls"><button id="add">Add scene</button><button id="remove">Remove scene</button><button id="up">Move earlier</button><button id="down">Move later</button></div>
+<label for="scene-title">Scene name</label><input id="scene-title" maxlength="40">
+<div class="pair"><div><label for="background">Background</label><select id="background"><option value="park">Sunny park</option><option value="forest">Forest</option><option value="party">Party room</option></select></div>
+<div><label for="action">Movement</label><select id="action"><option value="hello">Wave and reply</option><option value="walk">Walk together</option><option value="party">Dance</option></select></div>
+<div><label for="duration">Scene seconds (2–8)</label><input id="duration" type="number" min="2" max="8" step="1"></div>
+<div><label for="camera-mode">Camera</label><select id="camera-mode"><option value="directed">Follow action</option><option value="wide">Wide shot</option></select></div></div>
+<label for="line-a">First character dialogue</label><textarea id="line-a" maxlength="70" rows="2"></textarea>
+<label for="line-b">Second character dialogue</label><textarea id="line-b" maxlength="70" rows="2"></textarea>
+<p>Dialogue appears as captions in this version. Each Rust motion clip is stretched or shortened to fit its scene.</p></fieldset>
+<fieldset><legend>3. Save and reopen</legend><div class="controls"><button id="save">Save project file</button><button id="new">Reset example</button></div>
+<label for="load">Open a saved project (.json)</label><input id="load" type="file" accept=".json,application/json"><p id="notice" role="status">Project files stay on your device.</p></fieldset>
+<p>Offline editor • up to 8 scenes • text dialogue only • custom movie and voice rendering not yet connected. Existing movie.html still plays our original finished movie.</p>
+</main>
+<script>
+'use strict';
+const data=__EDITOR_DATA__;
+const clips=data.clips,shots=data.shots,fps=24;
+const el=id=>document.getElementById(id);
+const example=()=>({version:1,title:'A little adventure',characters:[{name:'Pip',color:'#8573db'},{name:'Pop',color:'#e58c71'}],scenes:[
+ {title:'Meet at the park',background:'park',action:'hello',duration:4,camera:'directed',a:'Hello, Pop!',b:"Let's go exploring!"},
+ {title:'Explore the forest',background:'forest',action:'walk',duration:4,camera:'directed',a:'Look at all the trees!',b:'Adventures are better together.'},
+ {title:'Celebrate friendship',background:'party',action:'party',duration:4,camera:'wide',a:'We did it!',b:'Hooray for friendship!'}]});
+let project=example(),selected=0,index=0,playing=false,request=0,start=0,origin=0;
+const total=()=>project.scenes.reduce((n,s)=>n+s.duration*fps,0);
+const begin=n=>project.scenes.slice(0,n).reduce((sum,s)=>sum+s.duration*fps,0);
+function validate(p){
+ const str=(v,max)=>typeof v==='string'&&v.length<=max;
+ if(!p||p.version!==1||!str(p.title,60)||!Array.isArray(p.characters)||p.characters.length!==2||!Array.isArray(p.scenes)||p.scenes.length<1||p.scenes.length>8)throw Error('Invalid project format');
+ const characters=p.characters.map(c=>{if(!c||!str(c.name,18)||typeof c.color!=='string'||!/^#[0-9a-f]{6}$/i.test(c.color))throw Error('Invalid character');return {name:c.name,color:c.color};});
+ const scenes=p.scenes.map(s=>{
+ if(!s||!str(s.title,40)||!['park','forest','party'].includes(s.background)||!['hello','walk','party'].includes(s.action)||!['wide','directed'].includes(s.camera)||!Number.isInteger(s.duration)||s.duration<2||s.duration>8||!str(s.a,70)||!str(s.b,70))throw Error('Invalid scene');
+ return {title:s.title,background:s.background,action:s.action,duration:s.duration,camera:s.camera,a:s.a,b:s.b};
+ });
+ return {version:1,title:p.title,characters,scenes};
+}
+function draw(prefix,f){
+ const node=id=>el(prefix+'-'+id);
+ node('character').setAttribute('transform','translate('+f.x+' 138)');
+ node('body').setAttribute('transform','translate(0 '+(-f.lift)+') rotate('+f.tilt+' 0 -20)');
+ for(const [side,hip,foot,up] of [['left',-12,f.left_foot,f.left_up],['right',12,f.right_foot,f.right_up]]){
+   const y=10-up;
+   node(side+'-leg').querySelector('path').setAttribute('d','M'+hip+' -12 L'+((hip+foot)/2)+' '+((y-12)/2)+' L'+foot+' '+y+' h'+(side==='left'?-9:9));
+ }
+ for(const [side,x,angle] of [['left',-20,f.left_arm],['right',20,f.right_arm]]){
+   node(side+'-arm').setAttribute('transform','rotate('+angle+' '+x+' -31)');
+ }
+ node('eyes').setAttribute('transform','translate(0 -61) scale(1 '+f.eyes+') translate(0 61)');
+ node('mouth').setAttribute('d',f.mouth===0?'M-4 -51 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0':'M-8 -51 Q0 '+(-51+7*f.mouth)+' 8 -51');
+}
+function show(i){
+ index=Math.max(0,Math.min(total(),Math.floor(i)));
+ let n=0;while(n<project.scenes.length-1&&index>=begin(n+1))n++;
+ const scene=project.scenes[n],local=index-begin(n),length=scene.duration*fps;
+ const pose=Math.min(96,Math.floor(local/length*96));
+ const actors=clips[scene.action][pose];draw('a',actors[0]);draw('b',actors[1]);
+ for(const [j,id] of ['a','b'].entries())el(id+'-color').setAttribute('fill',project.characters[j].color);
+ for(const id of ['park','forest','party'])el(id).style.display=id===scene.background?'':'none';
+ // Reuse original Rust camera samples for the selected action, not scene order.
+ const shot=shots[Math.min(288,['hello','walk','party'].indexOf(scene.action)*96+Math.min(pose,95))];
+ el('camera').setAttribute('transform',scene.camera==='directed'?'translate(180 100) scale('+shot.zoom+') translate('+(-shot.center)+' -100)':'translate(0 0)');
+ const fade=playing?1-Math.min(1,local/8,(length-local)/8):0;
+ el('fade').setAttribute('opacity',String(fade));
+ const who=local<length/2?0:1;
+ const line=project.characters[who].name+': '+scene[who===0?'a':'b'];
+ el('speech').textContent=line.length>43?line.slice(0,40)+'…':line;
+ el('caption').textContent=line;
+ el('scrub').max=String(total());el('scrub').value=String(index);
+ el('status').textContent='Scene '+(n+1)+' / '+project.scenes.length+' • '+(index/fps).toFixed(2)+' / '+(total()/fps)+' s';
+}
+function pause(){playing=false;cancelAnimationFrame(request);el('play').textContent='Play Entire Cartoon';}
+function tick(now){if(!playing)return;show(origin+Math.floor((now-start)*fps/1000));if(index===total()){pause();return;}request=requestAnimationFrame(tick);}
+function play(){if(playing){pause();return;}if(index===total())show(0);origin=index;start=performance.now();playing=true;el('play').textContent='Pause';request=requestAnimationFrame(tick);}
+const fields={'scene-title':'title',background:'background',action:'action',duration:'duration','camera-mode':'camera','line-a':'a','line-b':'b'};
+function buttons(){
+ const box=el('scene-list');box.replaceChildren();
+ project.scenes.forEach((s,n)=>{const button=document.createElement('button');button.textContent=(n+1)+'. '+(s.title||'Untitled');button.setAttribute('aria-pressed',String(n===selected));button.onclick=()=>{pause();selected=n;refresh();};box.append(button);});
+ el('add').disabled=project.scenes.length>=8;el('remove').disabled=project.scenes.length<=1;el('up').disabled=selected===0;el('down').disabled=selected===project.scenes.length-1;
+}
+function refresh(){
+ el('title').value=project.title;
+ for(const [i,id] of ['a','b'].entries()){el('name-'+id).value=project.characters[i].name;el('color-'+id).value=project.characters[i].color;}
+ for(const [id,key] of Object.entries(fields))el(id).value=project.scenes[selected][key];
+ buttons();show(begin(selected)+8);
+}
+for(const [id,key] of Object.entries(fields)){
+ el(id).addEventListener(id==='duration'?'change':'input',()=>{
+  pause();let v=el(id).value;
+  if(key==='duration'){v=Number(v);if(!Number.isInteger(v)||v<2||v>8){el(id).value=project.scenes[selected].duration;el('notice').textContent='Choose a whole number from 2 to 8.';return;}}
+  project.scenes[selected][key]=v;buttons();show(begin(selected)+8);
+ });
+}
+el('title').oninput=()=>{project.title=el('title').value;};
+for(const [i,id] of ['a','b'].entries()){el('name-'+id).oninput=()=>{pause();project.characters[i].name=el('name-'+id).value;show(index);};el('color-'+id).oninput=()=>{pause();project.characters[i].color=el('color-'+id).value;show(index);};}
+el('add').onclick=()=>{if(project.scenes.length>=8)return;pause();project.scenes.push({title:'New scene',background:'park',action:'hello',duration:4,camera:'wide',a:'',b:''});selected=project.scenes.length-1;refresh();};
+el('remove').onclick=()=>{if(project.scenes.length<=1)return;pause();project.scenes.splice(selected,1);selected=Math.min(selected,project.scenes.length-1);refresh();};
+function move(delta){const next=selected+delta;if(next<0||next>=project.scenes.length)return;pause();[project.scenes[selected],project.scenes[next]]=[project.scenes[next],project.scenes[selected]];selected=next;refresh();}
+el('up').onclick=()=>move(-1);el('down').onclick=()=>move(1);
+el('play').onclick=()=>{if(!playing&&index===begin(selected)+8)show(0);play();};
+el('restart').onclick=()=>{pause();show(0);};
+el('scrub').oninput=()=>{pause();show(Number(el('scrub').value));};
+el('save').onclick=()=>{const blob=new Blob([JSON.stringify(validate(project),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='chiptoons-project.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);el('notice').textContent='Project download requested.';};
+el('load').onchange=async()=>{const file=el('load').files[0];if(!file)return;try{if(file.size>100000)throw Error('Project too large');const candidate=validate(JSON.parse(await file.text()));pause();project=candidate;selected=0;refresh();el('notice').textContent='Project opened.';}catch(e){el('notice').textContent='Could not open project: '+e.message;}finally{el('load').value='';}};
+el('new').onclick=()=>{if(!confirm('Replace current unsaved edits with the example?'))return;pause();project=example();selected=0;refresh();el('notice').textContent='Example restored.';};
+refresh();
+</script>
+</html>
