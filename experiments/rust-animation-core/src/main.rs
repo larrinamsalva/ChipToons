@@ -34,7 +34,13 @@ fn frame_time(index: u64, fps: u32) -> Result<f64, &'static str> {
     Ok(index as f64 / f64::from(fps))
 }
 
+mod pose;
+
 fn main() -> Result<(), &'static str> {
+    if std::env::args().nth(1).as_deref() == Some("--poses") {
+        pose::print_poses();
+        return Ok(());
+    }
     let keys = [
         Keyframe { time: 0.0, point: Point { x: 0.0, y: 0.0 } },
         Keyframe { time: 1.0, point: Point { x: 100.0, y: 0.0 } },
