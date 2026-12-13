@@ -2,6 +2,7 @@ import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 const out=resolve('rust-preview');
 const report=JSON.parse(await readFile(resolve(out,'movie-verification.json'),'utf8'));
@@ -27,10 +28,15 @@ try {
   if(supports)await page.waitForFunction(()=>document.querySelector('video').videoWidth===1920);
   await page.getByRole('button',{name:'720p HD'}).click();
   assert.equal(await video.getAttribute('src'),'pip-pop-720p.mp4');
-  assert.equal(await page.getByRole('link',{name:'Save 720p movie'}).getAttribute('href'),'pip-pop-720p.mp4');
-  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'Save 1080p movie'}).click()]);
-  assert.equal(download.suggestedFilename(),'pip-pop-1080p.mp4');
-  assert.equal(await download.failure(),null);
+  for(const [label,file] of [['Save 720p movie','pip-pop-720p.mp4'],['Save 1080p movie','pip-pop-1080p.mp4'],['Save thumbnail','pip-pop-thumbnail.png'],['Verification report','movie-verification.json']]){
+   const link=page.getByRole('link',{name:label,exact:true});
+   assert.match(await link.getAttribute('href'),/^blob:/);
+   const [download]=await Promise.all([page.waitForEvent('download'),link.click()]);
+   assert.equal(download.suggestedFilename(),file);
+   assert.equal(await download.failure(),null);
+   const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+   assert.equal(hash(await readFile(await download.path())),hash(await readFile(resolve(out,file))));
+  }
   assert.deepEqual(errors,[]);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:resolve(out,'movie-viewer-'+viewport.width+'.png'),fullPage:true});
