@@ -69,10 +69,12 @@ jobs:
       - name: Package local custom movie renderer
         run: |
           mkdir rust-preview/custom-renderer
-          cp experiments/rust-animation-core/{custom_render.mjs,custom_audio.py,build_sound.py,verify_custom.py,custom-sample.json,START-HERE.txt} rust-preview/custom-renderer/
-          cp "experiments/rust-animation-core/Render My Cartoon.cmd" rust-preview/custom-renderer/
+          cp experiments/rust-animation-core/{custom_render.mjs,custom_audio.py,build_sound.py,verify_custom.py,custom-sample.json,START-HERE.txt,studio-server.mjs,studio-panel.html} rust-preview/custom-renderer/
+          cp "experiments/rust-animation-core/Render My Cartoon.cmd" "experiments/rust-animation-core/Start ChipToons.cmd" "experiments/rust-animation-core/Setup Rendering.cmd" rust-preview/custom-renderer/
           cp experiments/rust-animation-core/custom-renderer-package.json rust-preview/custom-renderer/package.json
           cp rust-preview/cartoon-editor.html rust-preview/custom-renderer/
+      - name: Test integrated local studio from editor to verified movie
+        run: node experiments/rust-animation-core/studio.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: chiptoons-rust-preview
