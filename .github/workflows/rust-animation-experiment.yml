@@ -58,6 +58,10 @@ jobs:
         run: |
           python3 experiments/rust-animation-core/package_movie.py
           node experiments/rust-animation-core/movie.test.mjs
+      - name: Build and test editable cartoon storyboard
+        run: |
+          python3 experiments/rust-animation-core/build_editor.py rust-preview/pip-pop-cartoon.html rust-preview/cartoon-editor.html
+          node experiments/rust-animation-core/editor.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: chiptoons-rust-preview
