@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "title": "The Robot Picnic",
+  "characters": [
+    {
+      "name": "Bop",
+      "color": "#2299ee"
+    },
+    {
+      "name": "Sunny",
+      "color": "#ffb000"
+    }
+  ],
+  "scenes": [
+    {
+      "title": "Forest greeting",
+      "background": "forest",
+      "action": "hello",
+      "duration": 3,
+      "camera": "wide",
+      "a": "Hi Sunny!",
+      "b": "Hi Bop!"
+    },
+    {
+      "title": "Picnic dance",
+      "background": "park",
+      "action": "party",
+      "duration": 2,
+      "camera": "directed",
+      "a": "Let's dance!",
+      "b": "Yay!"
+    }
+  ]
+}
