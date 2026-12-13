@@ -29,6 +29,12 @@ jobs:
         run: |
           cargo +stable run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml -- --story > rust-preview/story.csv
           python3 experiments/rust-animation-core/build_story.py rust-preview/duo.csv rust-preview/story.csv rust-preview/pip-pop-cartoon.html
+      - name: Install offline speech synthesizer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends espeak-ng
+      - name: Generate voices, music and effects
+        run: python3 experiments/rust-animation-core/build_sound.py rust-preview/pip-pop-cartoon.html rust-preview/pip-pop-sound.html
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -42,6 +48,8 @@ jobs:
         run: node experiments/rust-animation-core/duo.test.mjs
       - name: Test complete cartoon and director controls
         run: node experiments/rust-animation-core/story.test.mjs
+      - name: Test audio synchronization and mixer
+        run: node experiments/rust-animation-core/sound.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: chiptoons-rust-preview
