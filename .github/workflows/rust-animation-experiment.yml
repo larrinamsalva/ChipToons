@@ -17,6 +17,10 @@ jobs:
           mkdir -p rust-preview
           cargo +stable run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml > rust-preview/frames.csv
           python3 experiments/rust-animation-core/build_preview.py rust-preview/frames.csv rust-preview/preview.html
+      - name: Generate articulated Rust robot actions
+        run: |
+          cargo +stable run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml -- --poses > rust-preview/poses.csv
+          python3 experiments/rust-animation-core/build_rig.py rust-preview/poses.csv rust-preview/robot-actions.html
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -24,6 +28,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Test desktop and mobile preview controls
         run: node experiments/rust-animation-core/preview.test.mjs
+      - name: Test robot action controls and poses
+        run: node experiments/rust-animation-core/rig.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: chiptoons-rust-preview
