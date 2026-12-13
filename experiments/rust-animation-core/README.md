@@ -55,3 +55,11 @@ To build locally, install eSpeak NG and make sure espeak-ng is on PATH, then gen
 python experiments/rust-animation-core/build_sound.py rust-preview/pip-pop-cartoon.html rust-preview/pip-pop-sound.html
 ```
 The generated HTML can be opened offline without Rust, Python or eSpeak installed. Actual sound requires a supported browser, a Play gesture and working speakers. Mouth cues are amplitude-based, not phoneme lip sync. No video export or recording is implemented in this experiment.
+
+## Experiment 7 — movie production
+Generate the earlier sound preview and WAV stems first. With Node, the repository's Playwright/Chromium dependencies, and FFmpeg/ffprobe on PATH, run from the repository root:
+```sh
+node experiments/rust-animation-core/render_movie.mjs
+python experiments/rust-animation-core/verify_movie.py
+```
+The renderer captures each of the 288 Rust-driven animation frames at 1920x1080 using Chromium. FFmpeg encodes H.264/AAC MP4 at 1080p and downscales to 720p, mixing all three WAV stems with the default sound mixer gains. Frame progress is printed in the terminal or GitHub Actions log. Independent verification checks both resolutions, codec, duration, decoded frame count, scene differences and non-silent audio. Open movie.html in the extracted artifact to preview either pre-rendered movie, save either MP4, save the thumbnail, or inspect the verification report. The original preview remains available. This is a preset offline renderer, not a Rust-native encoder or an interactive custom movie exporter. No publishing, main-branch changes, or production data access.
