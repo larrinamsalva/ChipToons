@@ -21,6 +21,10 @@ jobs:
         run: |
           cargo +stable run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml -- --poses > rust-preview/poses.csv
           python3 experiments/rust-animation-core/build_rig.py rust-preview/poses.csv rust-preview/robot-actions.html
+      - name: Generate Rust buddy scenes
+        run: |
+          cargo +stable run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml -- --duo > rust-preview/duo.csv
+          python3 experiments/rust-animation-core/build_duo.py rust-preview/duo.csv rust-preview/robot-buddies.html
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -30,6 +34,8 @@ jobs:
         run: node experiments/rust-animation-core/preview.test.mjs
       - name: Test robot action controls and poses
         run: node experiments/rust-animation-core/rig.test.mjs
+      - name: Test buddy scenes and playback
+        run: node experiments/rust-animation-core/duo.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: chiptoons-rust-preview
