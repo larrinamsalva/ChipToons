@@ -13,10 +13,22 @@
 <div class="controls" aria-label="Movie quality"><button id="hd" aria-pressed="true">720p HD</button><button id="full" aria-pressed="false">1080p Full HD</button></div>
 <p id="status" role="status">720p selected.</p>
 <div class="controls"><a href="pip-pop-720p.mp4" download>Save 720p movie</a><a href="pip-pop-1080p.mp4" download>Save 1080p movie</a><a href="pip-pop-thumbnail.png" download>Save thumbnail</a><a href="movie-verification.json" download>Verification report</a></div>
-<p>Both movies are pre-rendered with the original default audio mix. The renderer generates every animation frame and encodes MP4 using FFmpeg. This is a movie viewer, not yet a custom render editor. Keep all extracted files in the same folder.</p>
+<p>Both movies are pre-rendered with the original default audio mix. The renderer generates every animation frame and encodes MP4 using FFmpeg. This is a movie viewer, not yet a custom render editor. Keep all extracted files in the same folder. The Save buttons use embedded copies of the verified files, so they work offline without fetching local file URLs. You can also open either MP4 directly from the extracted folder.</p>
 </main>
 <script>
 const movie=document.getElementById('movie'), status=document.getElementById('status');
+const embedded=__MOVIE_DOWNLOADS__;
+for(const link of document.querySelectorAll('a[download]')){
+ const name=link.getAttribute('href');
+ const entry=embedded[name];
+ if(!entry)throw Error('Missing embedded download: '+name);
+ const bytes=Uint8Array.from(atob(entry.base64),c=>c.charCodeAt(0));
+ const url=URL.createObjectURL(new Blob([bytes],{type:entry.mime}));
+ link.href=url;
+ link.download=name;
+ link.dataset.filename=name;
+ // Keep this URL alive for repeat downloads until the document unloads.
+}
 function select(label){
  const time=movie.currentTime||0;
  movie.pause();movie.src='pip-pop-'+label+'.mp4';movie.load();
