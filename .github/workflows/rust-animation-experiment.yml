@@ -12,4 +12,21 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal
       - run: cargo +stable test --manifest-path experiments/rust-animation-core/Cargo.toml
-      - run: cargo +stable run --manifest-path experiments/rust-animation-core/Cargo.toml
+      - name: Generate real Rust frames and offline preview
+        run: |
+          mkdir -p rust-preview
+          cargo +stable run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml > rust-preview/frames.csv
+          python3 experiments/rust-animation-core/build_preview.py rust-preview/frames.csv rust-preview/preview.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Test desktop and mobile preview controls
+        run: node experiments/rust-animation-core/preview.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chiptoons-rust-preview
+          path: rust-preview/
+          if-no-files-found: error
+          retention-days: 14
