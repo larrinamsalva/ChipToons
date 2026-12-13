@@ -46,3 +46,12 @@ cargo run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml -- 
 python experiments/rust-animation-core/build_story.py rust-preview/duo.csv rust-preview/story.csv rust-preview/pip-pop-cartoon.html
 ```
 Generate duo.csv as in Experiment 4 first. Open pip-pop-cartoon.html. The existing previews remain available. This is a preset story player with text dialogue, not yet an editable storyboard, audio or video exporter.
+
+## Experiment 6 — voices and sound
+The artifact includes pip-pop-sound.html with three embedded 12-second WAV tracks (voices, original music, and footsteps/robot effects). The voices are offline eSpeak NG synthetic speech with different pitches; they are not recordings, AI voice clones, or natural human voices. Python generates the original music and effects, and derives mouth opening from the speech waveform; Rust still supplies character poses, scene clock and dialogue cues. The browser uses a single Web Audio clock and synchronized stems for playback, pause and seeking. Separate gain controls and master mute are available. The prior silent previews are retained.
+
+To build locally, install eSpeak NG and make sure espeak-ng is on PATH, then generate pip-pop-cartoon.html as in Experiment 5:
+```sh
+python experiments/rust-animation-core/build_sound.py rust-preview/pip-pop-cartoon.html rust-preview/pip-pop-sound.html
+```
+The generated HTML can be opened offline without Rust, Python or eSpeak installed. Actual sound requires a supported browser, a Play gesture and working speakers. Mouth cues are amplitude-based, not phoneme lip sync. No video export or recording is implemented in this experiment.
