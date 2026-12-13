@@ -25,6 +25,10 @@ jobs:
         run: |
           cargo +stable run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml -- --duo > rust-preview/duo.csv
           python3 experiments/rust-animation-core/build_duo.py rust-preview/duo.csv rust-preview/robot-buddies.html
+      - name: Generate complete Rust cartoon
+        run: |
+          cargo +stable run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml -- --story > rust-preview/story.csv
+          python3 experiments/rust-animation-core/build_story.py rust-preview/duo.csv rust-preview/story.csv rust-preview/pip-pop-cartoon.html
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -36,6 +40,8 @@ jobs:
         run: node experiments/rust-animation-core/rig.test.mjs
       - name: Test buddy scenes and playback
         run: node experiments/rust-animation-core/duo.test.mjs
+      - name: Test complete cartoon and director controls
+        run: node experiments/rust-animation-core/story.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: chiptoons-rust-preview
