@@ -38,13 +38,16 @@ fn actor(scene:&str, who:u32, frame:u32)->Actor {
             a.tilt=6.0*beat*(if who==0{1.0}else{-1.0});
             a.mouth=1.5;
         },
+        "happy" => {a.mouth=1.5;},
+        "surprised" => {a.mouth=0.0; a.eyes=1.25;},
+        "worried" => {a.mouth=-0.8; a.tilt=if who==0 {5.0}else{-5.0};},
         _=>unreachable!()
     }
     a
 }
 pub fn print_duo(){
     println!("scene,actor,frame,x,lift,left_foot,right_foot,left_up,right_up,left_arm,right_arm,eyes,mouth,tilt");
-    for scene in ["walk","hello","party"] {for frame in 0..=96 {for who in 0..=1 {
+    for scene in ["walk","hello","party","happy","surprised","worried"] {for frame in 0..=96 {for who in 0..=1 {
         let a=actor(scene,who,frame);
         println!("{scene},{who},{frame},{:.4},{:.4},{:.4},{:.4},{:.4},{:.4},{:.4},{:.4},{:.4},{:.4},{:.4}",a.x,a.lift,a.left_foot,a.right_foot,a.left_up,a.right_up,a.left_arm,a.right_arm,a.eyes,a.mouth,a.tilt);
     }}}
@@ -64,9 +67,14 @@ mod tests{
         assert!(actor("hello",1,55).left_arm>90.0);
         assert_eq!(actor("hello",0,55).right_arm,0.0);
     }
+    #[test] fn expression_presets(){
+        assert!(actor("happy",0,0).mouth>1.0);
+        assert_eq!(actor("surprised",0,0).mouth,0.0);
+        assert!(actor("worried",1,0).mouth<0.0);
+    }
     #[test] fn party_and_spacing(){
         assert!(actor("party",0,6).lift>11.0);
-        for scene in ["walk","hello","party"] {for f in 0..=96{
+        for scene in ["walk","hello","party","happy","surprised","worried"] {for f in 0..=96{
             assert!(actor(scene,1,f).x-actor(scene,0,f).x>=134.0);
         }}
     }
