@@ -1,0 +1,52 @@
+import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+const browser=await chromium.launch();
+try{
+ for(const viewport of [{width:1000,height:800},{width:390,height:844}]){
+  const page=await browser.newPage({viewport,acceptDownloads:true});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(pathToFileURL(resolve('rust-preview/cartoon-editor.html')).href);
+  const loc=id=>page.locator('#'+id);
+  const fill=(id,v)=>loc(id).fill(v);
+  await fill('title','My amazing cartoon');
+  await fill('name-a','Nova');
+  await fill('color-a','#2299ee');
+  assert.equal(await loc('a-color').getAttribute('fill'),'#2299ee');
+  await fill('scene-title','Forest adventure');
+  await loc('background').selectOption('forest');
+  await loc('action').selectOption('walk');
+  await fill('duration','6');await loc('duration').press('Tab');
+  assert.equal(await loc('scrub').getAttribute('max'),'336');
+  await fill('line-a','Hello from my cartoon!');
+  assert.equal(await loc('caption').textContent(),'Nova: Hello from my cartoon!');
+  assert(await loc('forest').isVisible());
+  await loc('add').click();assert.equal(await loc('scrub').getAttribute('max'),'432');
+  await fill('scene-title','My extra scene');
+  await loc('up').click();assert.equal(await page.locator('#scene-list button').nth(2).textContent(),'3. My extra scene');
+  await loc('down').click();assert.equal(await page.locator('#scene-list button').nth(3).textContent(),'4. My extra scene');
+  const [download]=await Promise.all([page.waitForEvent('download'),loc('save').click()]);
+  assert.equal(download.suggestedFilename(),'chiptoons-project.json');
+  const payload=await readFile(await download.path());
+  const saved=JSON.parse(payload.toString());assert.equal(saved.title,'My amazing cartoon');assert.equal(saved.scenes.length,4);assert.equal(saved.scenes[0].duration,6);assert.equal(saved.characters[0].color,'#2299ee');
+  await loc('remove').click();assert.equal(await page.locator('#scene-list button').count(),3);
+  await loc('load').setInputFiles({name:'saved.json',mimeType:'application/json',buffer:payload});
+  await page.waitForFunction(()=>document.getElementById('notice').textContent==='Project opened.');
+  assert.equal(await page.locator('#scene-list button').count(),4);
+  assert.equal(await loc('title').inputValue(),'My amazing cartoon');
+  await loc('load').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"version":1}')});
+  await page.waitForFunction(()=>document.getElementById('notice').textContent.startsWith('Could not open project'));
+  assert.equal(await page.locator('#scene-list button').count(),4);
+  await loc('restart').click();await loc('play').click();
+  await page.waitForFunction(()=>Number(document.getElementById('scrub').value)>8);
+  await loc('play').click();const paused=await loc('scrub').inputValue();await page.waitForTimeout(150);assert.equal(await loc('scrub').inputValue(),paused);
+  await fill('scrub','150');assert.match(await loc('status').textContent(),/Scene 2 \/ 4/);
+  await page.screenshot({path:'rust-preview/editor-'+viewport.width+'.png',fullPage:true});
+  page.once('dialog',d=>d.accept());await loc('new').click();assert.equal(await page.locator('#scene-list button').count(),3);
+  assert.deepEqual(errors,[]);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.close();
+ }
+ console.log('Editor customization, timing, reorder, save/import, invalid input and playback passed.');
+}finally{await browser.close();}
