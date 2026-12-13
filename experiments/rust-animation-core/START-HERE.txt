@@ -1,3 +1,13 @@
+CHIPTOONS LOCAL CREATIVE STUDIO — EXPERIMENT 10
+
+WINDOWS: extract the entire ZIP first. Open the custom-renderer folder and double-click Start ChipToons.cmd. Keep the command window open. The studio opens in your browser at http://127.0.0.1:8766/ on this PC only.
+
+Node.js is required to start the studio. For movie rendering, you also need Python 3, FFmpeg (including ffprobe), eSpeak NG and Playwright Chromium. Install system tools from their official sources and put them on PATH. The first launcher run offers to install the pinned Playwright dependency and Chromium. If that step was skipped or failed, double-click Setup Rendering.cmd when you are ready to download those dependencies. Restart the launcher after changing system PATH.
+
+The Check rendering tools button reports missing prerequisites. When ready, make a cartoon or import a saved project, choose 720p or 1080p and click Render My Cartoon. Keep the window running while it renders. Preview the verified movie and save its MP4 or thumbnail. Each render gets a new folder under movies; no source project is overwritten. Save your editable project separately with Save project file. Finished files remain on disk when you close the studio; the in-page latest-job display resets on restart.
+
+This is a local-only HTTP application, not a publicly hosted website. No paid services, keys or project uploads. Voices are synthetic, and preview dialogue is text-only until rendered. Long lines may sound rushed to fit scene timing. The Windows launcher still needs physical testing. The standalone cartoon-editor.html and the previous drag-and-drop Render My Cartoon.cmd remain available.
+
 CHIPTOONS CUSTOM MOVIE RENDERER — EXPERIMENT 09
 
 The sample movie was rendered in GitHub Actions. Open custom-sample-720p/cartoon-720p.mp4 in the parent folder to watch it.
