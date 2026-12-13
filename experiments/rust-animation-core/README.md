@@ -73,3 +73,10 @@ Generate the Phase 5 preview, then run:
 python experiments/rust-animation-core/build_editor.py rust-preview/pip-pop-cartoon.html rust-preview/cartoon-editor.html
 ```
 Open cartoon-editor.html. Customize two robot names and body colors, choose among three backgrounds and three Rust motion clips, set each scene to 2–8 seconds, choose camera mode, and write dialogue captions. Add, remove and reorder up to eight scenes. Preview and scrub the full story. Save a JSON project locally and reopen it with the file picker; invalid projects are rejected without replacing existing edits. Save before closing or resetting the page. Scene timing resamples existing Rust clips rather than generating new skeletal motion. The editor uses text captions only; custom audio and video export remain future work. Earlier sound and MP4 previews are preserved.
+
+## Experiment 9 — custom movie export
+After building the Phase 8 editor, use the repository's Playwright install, Python, FFmpeg/ffprobe and eSpeak NG:
+```sh
+node experiments/rust-animation-core/custom_render.mjs experiments/rust-animation-core/custom-sample.json rust-preview/custom-sample-720p 720p rust-preview/cartoon-editor.html
+```
+The renderer validates the selected JSON project in the existing editor, creates a new output directory (never overwrites one), synthesizes both characters' actual text lines, generates a soundtrack and renders every frame at 24 fps. It independently decodes the H.264/AAC result and checks timing and dialogue cue metadata. Outputs include the source project copy, soundtrack, cues, thumbnail, MP4 and verification report. Up to eight 2–8 second scenes. Dialogue is compressed to fit half each scene and may sound rushed; speech is synthetic and mouth opening is amplitude based. The original editor is still caption-only. This is a separate local renderer, not an in-browser exporter. The artifact packages a Windows launcher and setup directions; local dependencies are not bundled or installed automatically. No project upload, main-branch change, or deployment.
