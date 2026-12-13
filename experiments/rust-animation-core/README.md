@@ -22,3 +22,11 @@ cargo run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml > r
 python experiments/rust-animation-core/build_preview.py rust-preview/frames.csv rust-preview/preview.html
 ```
 On Windows PowerShell, use `cargo run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml | Set-Content -Encoding ascii rust-preview/frames.csv` instead of redirection if using Windows PowerShell 5.1. Open preview.html in a browser. Play, pause, restart, step and scrub the actual sampled positions. The GitHub Actions artifact includes the generated HTML, CSV and browser screenshots after the tests pass. The robot translates as a single shape; it does not yet have a walking rig. No changes to the production studio.
+
+## Experiment 3 — articulated robot actions
+Generate three separate two-second clips (walk, jump, dance), each with 49 frames at 24 fps including endpoints:
+```sh
+cargo run --quiet --manifest-path experiments/rust-animation-core/Cargo.toml -- --poses > rust-preview/poses.csv
+python experiments/rust-animation-core/build_rig.py rust-preview/poses.csv rust-preview/robot-actions.html
+```
+For Windows PowerShell 5.1 use Set-Content -Encoding ascii as above. Open robot-actions.html; choose a clip, play, pause, restart or scrub. Rust supplies joint angles, body lift, position, tilt, eye openness and smile. This is a simple 2D hinge rig, not foot-locked walking or a general-purpose animation engine. The old preview remains available in the same artifact. No production data or application changes.
