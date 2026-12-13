@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChipToons • Rust Animation Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#15132a;color:#f7f5ff;font:16px system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px}h1{font-size:clamp(24px,5vw,36px);margin:8px 0}p{line-height:1.5;color:#d5cfea}svg{width:100%;display:block;border-radius:18px;background:#bdeaff}button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 18px;background:#f7d76b;color:#27203b;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:4px}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}input{width:100%;accent-color:#f7d76b}output{display:block;margin-top:10px;font-variant-numeric:tabular-nums}.tag{color:#a8ebce;font-weight:700;font-size:13px;letter-spacing:.12em}
+</style>
+<main>
+<div class="tag">CHIPTOONS • RUST EXPERIMENT 05</div>
+<h1>Pip & Pop: A little adventure</h1>
+<p>Our first 12-second cartoon! Choose a storyboard scene or play the entire story.</p>
+<svg viewBox="0 -8 360 208" role="img" aria-label="Cartoon stage with Pip and Pop">
+<rect y="-8" width="360" height="208" fill="#bdeaff"/><g id="camera"><g id="park">
+<circle cx="302" cy="35" r="22" fill="#ffe08b"/>
+<path d="M0 126 Q70 66 143 126 T360 126 V200 H0Z" fill="#90cf9d"/>
+<rect y="146" width="360" height="54" fill="#72b991"/>
+<path d="M0 163 H360" stroke="#e4f4b3" stroke-width="25"/>
+</g><g id="forest" style="display:none"><rect x="-180" y="-100" width="720" height="400" fill="#b9e3db"/><path d="M-180 147H540V300H-180Z" fill="#77b88b"/><path d="M-180 163H540" stroke="#e4d6a4" stroke-width="27"/><g fill="#31876a" stroke="#286b54" stroke-width="2"><path d="M25 132L63 25L101 132Z"/><path d="M115 132L150 10L185 132Z"/><path d="M235 132L270 22L305 132Z"/><path d="M320 132L354 5L388 132Z"/></g></g><g id="party" style="display:none"><rect x="-180" y="-100" width="720" height="400" fill="#d9c9ff"/><rect x="-180" y="145" width="720" height="155" fill="#9a82d9"/><path d="M-10 18Q180 65 370 18" fill="none" stroke="#514180" stroke-width="2"/><path d="M40 29l18 3l-12 18Z M106 40l18 1l-9 19Z M190 44l18-1l-9 19Z M270 36l18-4l-6 19Z" fill="#ffce67"/><circle cx="40" cy="75" r="15" fill="#fa8d9c"/><circle cx="320" cy="73" r="15" fill="#78d7b5"/></g><g id="a-character" transform="translate(66 138)">
+<ellipse cx="0" cy="13" rx="24" ry="5" fill="#547f70" opacity=".55"/>
+<g id="a-body"><g id="a-left-leg"><path class="foot" d="M-12 -12 V10 H-22" stroke="#30325b" stroke-width="7" stroke-linecap="round" fill="none"/></g><g id="a-right-leg"><path class="foot" d="M12 -12 V10 H22" stroke="#30325b" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+<rect x="-21" y="-42" width="42" height="36" rx="11" fill="#8573db" stroke="#30325b" stroke-width="2"/>
+<g id="a-left-arm"><path d="M-20 -31 L-32 -18" stroke="#30325b" stroke-width="7" stroke-linecap="round"/></g><g id="a-right-arm"><path d="M20 -31 L32 -18" stroke="#30325b" stroke-width="7" stroke-linecap="round"/></g>
+<rect x="-27" y="-77" width="54" height="39" rx="12" fill="#fff1bc" stroke="#30325b" stroke-width="2"/>
+<path d="M0 -77 V-87" stroke="#30325b" stroke-width="3"/><circle cy="-88" r="5" fill="#fb8c83"/>
+<g id="a-eyes"><circle cx="-10" cy="-61" r="4" fill="#30325b"/><circle cx="10" cy="-61" r="4" fill="#30325b"/></g>
+<path id="a-mouth" d="M-8 -51 Q0 -44 8 -51" stroke="#30325b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M-6 -28 H6" stroke="#fff1bc" stroke-width="5" stroke-linecap="round"/>
+</g></g><g id="b-character" transform="translate(66 138)">
+<ellipse cx="0" cy="13" rx="24" ry="5" fill="#547f70" opacity=".55"/>
+<g id="b-body"><g id="b-left-leg"><path class="foot" d="M-12 -12 V10 H-22" stroke="#30325b" stroke-width="7" stroke-linecap="round" fill="none"/></g><g id="b-right-leg"><path class="foot" d="M12 -12 V10 H22" stroke="#30325b" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+<rect x="-21" y="-42" width="42" height="36" rx="11" fill="#e58c71" stroke="#30325b" stroke-width="2"/>
+<g id="b-left-arm"><path d="M-20 -31 L-32 -18" stroke="#30325b" stroke-width="7" stroke-linecap="round"/></g><g id="b-right-arm"><path d="M20 -31 L32 -18" stroke="#30325b" stroke-width="7" stroke-linecap="round"/></g>
+<rect x="-27" y="-77" width="54" height="39" rx="12" fill="#d8fff1" stroke="#30325b" stroke-width="2"/>
+<path d="M0 -77 V-87" stroke="#30325b" stroke-width="3"/><circle cy="-88" r="5" fill="#fb8c83"/>
+<g id="b-eyes"><circle cx="-10" cy="-61" r="4" fill="#30325b"/><circle cx="10" cy="-61" r="4" fill="#30325b"/></g>
+<path id="b-mouth" d="M-8 -51 Q0 -44 8 -51" stroke="#30325b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M-6 -28 H6" stroke="#fff1bc" stroke-width="5" stroke-linecap="round"/>
+</g></g></g>
+<g id="bubble" aria-hidden="true"><rect x="30" y="3" width="300" height="36" rx="10" fill="#fffdf3" stroke="#30325b" stroke-width="1.5"/><text id="speech" x="180" y="25" font-size="13" font-weight="700" text-anchor="middle" fill="#30325b"></text></g>
+<rect id="fade" x="0" y="-8" width="360" height="208" fill="#15132a" opacity="0" pointer-events="none"/></svg>
+<div class="controls" aria-label="Storyboard"><button class="scene" data-scene="0">1. Meet at the park</button><button class="scene" data-scene="1">2. Explore the forest</button><button class="scene" data-scene="2">3. Celebrate friendship</button></div>
+<div class="controls"><button id="play">Play Entire Cartoon</button><button id="restart">Restart</button><button id="back">Previous frame</button><button id="next">Next frame</button></div>
+<label for="camera-mode">Camera view</label> <select id="camera-mode" style="font:inherit;padding:10px;border-radius:8px"><option value="directed">Directed camera</option><option value="wide">Wide shot</option></select>
+<label for="scrub" style="display:block;margin-top:12px">Story timeline</label><input id="scrub" type="range" min="0" max="288" value="0" step="1">
+<output id="status" for="scrub"></output><p id="caption"></p>
+<p>Offline preview • 24 fps • three scenes • timed dialogue text, no recorded voice or video export yet. Storyboard uses preset scenes, not a full editor.</p>
+</main>
+<script>
+'use strict';
+const data=__RUST_STORY__;
+const clips=data.clips, shots=data.shots, names=['Meet at the park','Explore the forest','Celebrate friendship'];
+const cues=['','Pip: Hello, Pop!','Pop: Let’s go exploring!','Pip: Look at all the trees!','Pop: Adventures are better together.','Pip: We did it!','Pop: Hooray for friendship!'];
+const fps=24,last=288;
+const el=id=>document.getElementById(id);
+let index=0,playing=false,request=0,start=0,origin=0;
+function draw(prefix,f){
+ const node=id=>el(prefix+'-'+id);
+ node('character').setAttribute('transform','translate('+f.x+' 138)');
+ node('body').setAttribute('transform','translate(0 '+(-f.lift)+') rotate('+f.tilt+' 0 -20)');
+ for(const [side,hip,foot,up] of [['left',-12,f.left_foot,f.left_up],['right',12,f.right_foot,f.right_up]]){
+   const y=10-up;
+   node(side+'-leg').querySelector('path').setAttribute('d','M'+hip+' -12 L'+((hip+foot)/2)+' '+((y-12)/2)+' L'+foot+' '+y+' h'+(side==='left'?-9:9));
+ }
+ for(const [side,x,angle] of [['left',-20,f.left_arm],['right',20,f.right_arm]]){
+   node(side+'-arm').setAttribute('transform','rotate('+angle+' '+x+' -31)');
+ }
+ node('eyes').setAttribute('transform','translate(0 -61) scale(1 '+f.eyes+') translate(0 61)');
+ node('mouth').setAttribute('d',f.mouth===0?'M-4 -51 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0':'M-8 -51 Q0 '+(-51+7*f.mouth)+' 8 -51');
+}
+function show(i){
+ index=Math.max(0,Math.min(last,i));
+ const f=shots[index], scene=f.scene;
+ const actors=clips[['hello','walk','party'][scene]][f.local];
+ draw('a',actors[0]);draw('b',actors[1]);
+ for(const [n,id] of ['park','forest','party'].entries())el(id).style.display=n===scene?'':'none';
+ const directed=el('camera-mode').value==='directed';
+ el('camera').setAttribute('transform',directed?'translate(180 100) scale('+f.zoom+') translate('+(-f.center)+' -100)':'translate(0 0)');
+ el('fade').setAttribute('opacity',String(f.fade));
+ el('speech').textContent=cues[f.cue];
+ el('caption').textContent=cues[f.cue];
+ el('scrub').value=String(index);
+ el('status').textContent='Scene '+(scene+1)+' / 3 • '+names[scene]+' • '+(index/24).toFixed(2)+' / 12 s';
+ document.querySelectorAll('.scene').forEach((button,n)=>button.setAttribute('aria-pressed',String(n===scene)));
+}
+function pause(){playing=false;cancelAnimationFrame(request);el('play').textContent='Play Entire Cartoon';}
+function tick(now){
+ if(!playing)return;
+ show(origin+Math.floor((now-start)*fps/1000));
+ if(index===last){pause();return;}
+ request=requestAnimationFrame(tick);
+}
+function play(){
+ if(playing){pause();return;}
+ if(index===last)show(0);
+ origin=index;start=performance.now();playing=true;el('play').textContent='Pause';
+ request=requestAnimationFrame(tick);
+}
+el('play').addEventListener('click',play);
+el('restart').addEventListener('click',()=>{pause();show(0);});
+el('back').addEventListener('click',()=>{pause();show(index-1);});
+el('next').addEventListener('click',()=>{pause();show(index+1);});
+el('scrub').addEventListener('input',e=>{pause();show(Number(e.target.value));});
+document.querySelectorAll('.scene').forEach(button=>button.addEventListener('click',()=>{pause();show(Number(button.dataset.scene)*96+8);}));
+el('camera-mode').addEventListener('change',()=>show(index));
+show(8);
+</script>
+</html>
