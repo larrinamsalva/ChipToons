@@ -1,3 +1,4 @@
+import { smoothstep } from "./rust-motion";
 import { reconcileShotReferences, shotAt } from "./camera-shots";
 import type { CameraShot } from "./camera-shots";
 import { reconcileParticipation } from "./participation-model";
@@ -96,6 +97,7 @@ export function snapTime(time: number, snap: number, duration: number) {
 }
 export function easeAt(value: number, easing: Easing): number {
   const p = clamp(value, 0, 1);
+  if (easing === "smoothstep") return smoothstep(p);
   if (easing === "ease-in") return p * p;
   if (easing === "ease-out") return 1 - (1 - p) ** 2;
   if (easing === "ease-in-out")

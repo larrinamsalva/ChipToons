@@ -51,6 +51,7 @@ export function FinishCartoon({
   const hdAvailable = !mobile && typeof globalThis.VideoEncoder === "function" &&
     typeof globalThis.AudioEncoder === "function" &&
     typeof globalThis.OfflineAudioContext === "function";
+  const mp4Available = hdAvailable;
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [publishing, setPublishing] = useState<{ open: boolean; joined?: PublishingMovie; parts?: PublishingParts }>({ open: startPublishing });
   const publishingOpen = !!publishing?.open;
@@ -125,7 +126,7 @@ export function FinishCartoon({
           duration: movie.recordedDuration,
           plan: [{ start: 0, end: movie.duration }],
           ranges: [{ start: 0, end: movie.recordedDuration,
-            offline: movie.width === 1920 || (movie.width === 1280 && renderSettings.offline) }],
+            offline: renderSettings.mime === "video/mp4" || movie.width === 1920 || (movie.width === 1280 && renderSettings.offline) }],
           burned: renderSettings.captions && project.captions.length > 0,
           expectAudio: renderSettings.audio && expectedAudio,
         });
@@ -161,7 +162,7 @@ export function FinishCartoon({
       <div hidden={deliveryOpen || publishingOpen}>
       <CategoryDirections category="export" />
       <p className="section-description">
-        Review your story, listen once, then make a real WebM movie. Export runs
+        Review your story, listen once, then make a real movie (WebM or MP4 on supported desktops). Export runs
         on this device and does not record the editor or your screen.
       </p>
       <div className="animation-actions">
@@ -273,9 +274,9 @@ export function FinishCartoon({
               }
             >
               {formats.length ? (
-                formats.map((f) => (
+                [...formats, ...(mp4Available ? ["video/mp4"] : [])].map((f) => (
                   <option value={f} key={f}>
-                    {f.includes("vp8")
+                    {f === "video/mp4" ? "MP4 · H.264 + AAC (codec check at export)" : f.includes("vp8")
                       ? "WebM · VP8 + Opus"
                       : "WebM · VP9 + Opus"}
                   </option>
@@ -358,6 +359,7 @@ export function FinishCartoon({
           Each file can be up to {exportLimit()} seconds on this device.
           If an export fails, try a shorter part. Your artwork and recordings stay saved.
         </p>
+        {settings.mime === "video/mp4" && <p className="media-notice">MP4 encodes every frame using this browser’s H.264 and AAC support. If these codecs are unavailable, select WebM. Whole-scene parts and the publishing kit continue to use WebM.</p>}
         {settings.width === 1920 && (
           <p className="media-notice" role="status">
             1080p encodes every frame. Use matching VP8 parts to join them in
@@ -450,14 +452,14 @@ export function FinishCartoon({
               aria-label="Completed cartoon video"
             />}
             <p className="field-hint">
-              Playable WebM · {result.width}×{result.height} ·{" "}
+              Playable {result.video.type === "video/mp4" ? "MP4" : "WebM"} · {result.width}×{result.height} ·{" "}
               {(result.video.size / 1024 / 1024).toFixed(2)} MB · {result.frames}{" "}
               scene renders
             </p>
             <button
               className="button primary"
               onClick={() =>
-                downloadBlob(result.video, `${safeFilename(project.title)}.webm`)
+                downloadBlob(result.video, `${safeFilename(project.title)}.${result.video.type === "video/mp4" ? "mp4" : "webm"}`)
               }
             >
               Download completed video
@@ -471,7 +473,7 @@ export function FinishCartoon({
       <SegmentExports
         sceneRequest={sceneExportRequest}
         project={project}
-        settings={settings}
+        settings={settings.mime === "video/mp4" ? { ...settings, mime: formats[0] ?? "" } : settings}
         cache={audioCache}
         busy={running}
         available={!!formats.length && !blocking && !result}
@@ -542,12 +544,12 @@ export function FinishCartoon({
       </div>}
       {publishing && <div hidden={!publishingOpen}>
         <Suspense fallback={<p role="status">Opening publishing tools…</p>}>
-          <YouTubeKit project={project} movie={deliveryOpen ? publishing.joined : result ?? undefined}
+          <YouTubeKit project={project} movie={deliveryOpen ? publishing.joined : result?.video.type === "video/webm" ? result : undefined}
             parts={publishing.parts} active={publishingOpen}
             expectedAudio={expectedAudio} canRender={canRender} longer={deliveryOpen || total > exportLimit()} busy={running}
             preferredWidth={mobile ? 800 : 1280}
             progress={progress} exportError={error}
-            onMake={width => void makeVideo({ ...settings, width, audio: expectedAudio, captions: false })}
+            onMake={width => void makeVideo({ ...settings, mime: settings.mime === "video/mp4" ? formats[0] ?? "" : settings.mime, width, audio: expectedAudio, captions: false })}
             onCancel={() => controller.current?.abort()} onBack={closePublishing}
             onParts={() => {
               closePublishing();

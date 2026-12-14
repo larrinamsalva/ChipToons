@@ -10,6 +10,7 @@ export const EASINGS = [
   "ease-out",
   "ease-in-out",
   "bounce",
+  "smoothstep",
 ] as const;
 export type Easing = (typeof EASINGS)[number];
 export const EMOTIONS: Emotion[] = [

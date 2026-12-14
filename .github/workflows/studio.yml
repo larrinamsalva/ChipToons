@@ -30,6 +30,14 @@ jobs:
         with:
           node-version: "24"
           cache: npm
+      - name: Build the browser Rust motion module
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          mkdir -p public
+          rustc +stable --edition=2021 --crate-type=cdylib --target wasm32-unknown-unknown -O rust-motion/lib.rs -o public/rust-motion.wasm
+          rustc +stable --edition=2021 --test rust-motion/lib.rs -o /tmp/rust-motion-tests
+          /tmp/rust-motion-tests
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; const {instance}=await WebAssembly.instantiate(readFileSync("public/rust-motion.wasm")); if(instance.exports.smoothstep(0.25)!==0.15625)process.exit(1);'
       - run: npm ci
       - run: npm run build
       - run: |
@@ -37,7 +45,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
       - name: Encode, download and independently decode short videos
-        run: npx playwright test --project=media-export --grep '1080p WebM|joins two genuine 1080p|local 2D cartoon finish|plain background cleanup|mirrored uploaded arm artwork|nested picture forearm and shin|reparented painted hand follows|painted foot review|aligned painted foot|three-frame painted foot|six-frame painted foot|vector boot hold|below-neutral foot warning|saved scene ground warning|sloped scene ground warning|camera-ground guide preview|scenery image-box review'
+        run: npx playwright test --project=media-export --grep 'unified MP4 export|1080p WebM|joins two genuine 1080p|local 2D cartoon finish|plain background cleanup|mirrored uploaded arm artwork|nested picture forearm and shin|reparented painted hand follows|painted foot review|aligned painted foot|three-frame painted foot|six-frame painted foot|vector boot hold|below-neutral foot warning|saved scene ground warning|sloped scene ground warning|camera-ground guide preview|scenery image-box review'
       - name: Keep both videos and decoded frames
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7.0.2
@@ -62,6 +70,14 @@ jobs:
         with:
           node-version: "24"
           cache: npm
+      - name: Build the browser Rust motion module
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          mkdir -p public
+          rustc +stable --edition=2021 --crate-type=cdylib --target wasm32-unknown-unknown -O rust-motion/lib.rs -o public/rust-motion.wasm
+          rustc +stable --edition=2021 --test rust-motion/lib.rs -o /tmp/rust-motion-tests
+          /tmp/rust-motion-tests
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; const {instance}=await WebAssembly.instantiate(readFileSync("public/rust-motion.wasm")); if(instance.exports.smoothstep(0.25)!==0.15625)process.exit(1);'
       - run: npm ci
       - name: Types, lint, unit tests, and production build
         run: npm run check
@@ -105,6 +121,14 @@ jobs:
         with:
           node-version: "24"
           cache: npm
+      - name: Build the browser Rust motion module
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          mkdir -p public
+          rustc +stable --edition=2021 --crate-type=cdylib --target wasm32-unknown-unknown -O rust-motion/lib.rs -o public/rust-motion.wasm
+          rustc +stable --edition=2021 --test rust-motion/lib.rs -o /tmp/rust-motion-tests
+          /tmp/rust-motion-tests
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; const {instance}=await WebAssembly.instantiate(readFileSync("public/rust-motion.wasm")); if(instance.exports.smoothstep(0.25)!==0.15625)process.exit(1);'
       - run: npm ci
       - run: npm run build
       - name: Exclude blocked third-party package feed on the media runner

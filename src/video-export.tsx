@@ -237,18 +237,21 @@ async function exportHighDefinition(
   cache?: AudioDecodeCache,
 ) {
   const {
-    AudioBufferSource, BufferTarget, CanvasSource, Output, WebMOutputFormat,
+    AudioBufferSource, BufferTarget, CanvasSource, Output, WebMOutputFormat, Mp4OutputFormat,
     canEncodeAudio, canEncodeVideo,
   } = await import("mediabunny");
   const width = settings.width;
   const height = width * 9 / 16;
   const bitrate = width === 1920 ? 4500000 : 2500000;
   const resolution = height + "p";
-  const codec = settings.mime.includes("vp9") ? "vp9" : "vp8";
+  const mp4 = settings.mime === "video/mp4";
+  const codec = mp4 ? "avc" : settings.mime.includes("vp9") ? "vp9" : "vp8";
+  const audioCodec = mp4 ? "aac" : "opus";
+  const container = mp4 ? "MP4" : "WebM";
   if (!await canEncodeVideo(codec, { width, height, frameRate: settings.fps, bitrate }) ||
       settings.audio && (!globalThis.OfflineAudioContext ||
-        !await canEncodeAudio("opus", { sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 })))
-    throw new Error("This browser cannot encode offline " + resolution + " WebM. Choose real-time 720p or try desktop Chromium.");
+        !await canEncodeAudio(audioCodec, { sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 })))
+    throw new Error("This browser cannot encode " + resolution + " " + container + " with the selected sound settings. Choose WebM or try a desktop browser with the required codecs.");
   check(signal);
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -289,9 +292,9 @@ async function exportHighDefinition(
   }
 
   const target = new BufferTarget();
-  const output = new Output({ format: new WebMOutputFormat(), target });
+  const output = new Output({ format: mp4 ? new Mp4OutputFormat() : new WebMOutputFormat(), target });
   const video = new CanvasSource(canvas, { codec, bitrate, keyFrameInterval: 2 });
-  const sound = renderedAudio ? new AudioBufferSource({ codec: "opus", bitrate: 128000 }) : undefined;
+  const sound = renderedAudio ? new AudioBufferSource({ codec: audioCodec, bitrate: 128000 }) : undefined;
   output.addVideoTrack(video);
   if (sound) output.addAudioTrack(sound);
   let finalized = false;
@@ -321,7 +324,7 @@ async function exportHighDefinition(
   const buffer = target.buffer;
   if (!buffer || buffer.byteLength < 1000 || buffer.byteLength > 80 * 1024 * 1024)
     throw new Error("The " + resolution + " movie is empty or exceeds 80 MB. Export shorter scene parts.");
-  const blob = new Blob([buffer], { type: "video/webm" });
+  const blob = new Blob([buffer], { type: mp4 ? "video/mp4" : "video/webm" });
   check(signal);
   onProgress({ phase: "Checking the playable " + resolution + " movie…", seconds: range.duration, fraction: 0.99 });
   const verified = await verifyVideo(blob, signal);
@@ -342,7 +345,7 @@ export async function exportVideo(
   const project = validateProject(source),
     range = exportRange(project, settings.range),
     { start, end, duration } = range;
-  if (!supportedVideoFormats().includes(settings.mime))
+  if (settings.mime !== "video/mp4" && !supportedVideoFormats().includes(settings.mime))
     throw new Error(
       "Video export is unavailable in this browser. Project backups, storyboards and subtitles remain available.",
     );
@@ -352,7 +355,7 @@ export async function exportVideo(
     );
   if (![800, 1280, 1920].includes(settings.width) || ![15, 24].includes(settings.fps))
     throw new Error("Choose supported export settings.");
-  if (settings.width === 1920 || (settings.width === 1280 && settings.offline))
+  if (settings.mime === "video/mp4" || settings.width === 1920 || (settings.width === 1280 && settings.offline))
     return exportHighDefinition(project, settings, range, signal, onProgress, cache);
   const height = (settings.width * 450) / 800,
     canvas = document.createElement("canvas");
