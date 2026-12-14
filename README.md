@@ -214,3 +214,12 @@ Choose **Create a Puppet Character** to assemble original parts, assign parts fr
 ### Cinematic workshop depth
 
 Enable **Cinematic Storybook look** for layered workshop scenery, gentle camera parallax and soft animated boot/prop contact shadows. Classic projects keep their existing appearance. See the [same-scene comparison and verification](docs/CINEMATIC_WORKSHOP_DEPTH.md).
+
+
+## Unified motion and movie production
+
+The original studio now includes the Rust experiment's **smoothstep** keyframe easing in Animation Timeline. It works with existing character, camera and background keyframes, in both preview and movie output, without changing earlier easing curves or saved project formats. CI builds a small WebAssembly module from `rust-motion/lib.rs`; when the module is unavailable, the same formula runs in JavaScript. No Rust install is needed to use the hosted app.
+
+On supported desktop browsers, **Finish My Cartoon → Supported video format → MP4 · H.264 + AAC** renders the original project frame by frame with its existing artwork, audio mixer and captions. The encoder checks actual codec support before rendering. If MP4 codecs are unavailable, choose the existing WebM format. WebM remains the default and the format for segmented delivery and YouTube kit workflows. No FFmpeg, eSpeak, Node server or additional app is required for browser exports. This browser MP4 path does not yet synthesize new recorded voice tracks from dialogue; existing voice recording/upload and lip-sync remain unchanged.
+
+This is the first integration of the Rust experiment into the existing app, not a replacement of the storyboard or art tools. The separate experiment remains available for development history, while the user-facing integration lives in the original studio.
