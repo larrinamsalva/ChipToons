@@ -2887,3 +2887,41 @@ test("offline 720p delivers every 24 fps frame and starts the mix on picture tim
   expect(Math.max(...samples.map(Math.abs))).toBeGreaterThan(.005);
   expect(Math.abs(pcm.length / 32000 - 4)).toBeLessThan(.03);
 });
+
+
+test("unified MP4 export uses the original studio and verifies the actual file or explains unavailable codecs", async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const project = shortProject();
+  const animated = project.scenes.flatMap(scene => scene.elements).find(element => element.animation?.keyframes.length);
+  if (animated?.animation) animated.animation.keyframes[0].easing = "smoothstep";
+  await restore(page, project);
+  await page.getByRole("button", { name: "Finish My Cartoon", exact: true }).click();
+  await page.getByLabel("Video export format").selectOption("video/mp4");
+  await page.getByLabel("Video export resolution").selectOption("1280");
+  await page.getByLabel("Video export frame rate").selectOption("24");
+  await page.getByRole("button", { name: "Export complete cartoon", exact: true }).click();
+  const heading = page.getByRole("heading", { name: "Your movie is ready", exact: true });
+  const codecError = page.getByRole("alert").filter({ hasText: /This browser cannot encode.*MP4/ });
+  await expect(heading.or(codecError)).toBeVisible({ timeout: 90_000 });
+  if (await codecError.isVisible()) {
+    await expect(codecError).toContainText("Choose WebM");
+    await page.getByLabel("Video export format").selectOption("video/webm;codecs=vp8,opus");
+    await expect(page.getByRole("button", { name: "Export complete cartoon", exact: true })).toBeEnabled();
+    await info.attach("MP4 codec unavailable on this runner; WebM remains selectable", { body: await codecError.innerText(), contentType: "text/plain" });
+    return;
+  }
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download completed video", exact: true }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toMatch(/\.mp4$/);
+  const path = info.outputPath("unified-cartoon.mp4");
+  await download.saveAs(path);
+  const probe = JSON.parse(execFileSync("ffprobe", ["-v","error","-count_frames","-show_streams","-show_format","-of","json",path], { encoding: "utf8" }));
+  const video = probe.streams.find((stream: {codec_type: string}) => stream.codec_type === "video");
+  const audio = probe.streams.find((stream: {codec_type: string}) => stream.codec_type === "audio");
+  expect(video).toMatchObject({codec_name:"h264",width:1280,height:720,nb_read_frames:"96"});
+  expect(audio).toMatchObject({codec_name:"aac"});
+  expect(Number(probe.format.duration)).toBeCloseTo(4, 1);
+  execFileSync("ffmpeg", ["-v","error","-xerror","-i",path,"-f","null","-"]);
+  await info.attach("Verified unified studio MP4", {path,contentType:"video/mp4"});
+});
